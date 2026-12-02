@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>限時炸彈 &amp; 終極密碼 - DualBear Games</title>
+  <meta name="description" content="聚會尖叫首選！支援限時炸彈傳機答題與終極密碼猜數雙模式，隨機抽苦主與現場懲罰！">
+  <link rel="stylesheet" href="css/style.css?v=1.0.9">
+</head>
+<body>
+  <!-- 頂部導航列 -->
+  <header class="game-header">
+    <div class="header-left">
+      <a href="../../index.html" class="btn-icon-nav" id="btnBackHome" title="返回遊戲大廳">
+        <span>🏠</span> <span class="nav-text">回大廳</span>
+      </a>
+      <div class="game-title-wrap">
+        <h1 class="game-title">限時炸彈 &amp; 終極密碼</h1>
+        <span class="game-badge">雙模式</span>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn-icon-nav" id="btnSoundToggle" title="音效開關">
+        <span id="soundIcon">🔊</span>
+      </button>
+      <button class="btn-icon-nav" id="btnOpenPlayers" title="玩家名單與計分板">
+        <span>👥</span> <span class="nav-text">玩家</span>
+      </button>
+      <button class="btn-icon-nav" id="btnOpenBank" title="題庫管理中心">
+        <span>⚙️</span> <span class="nav-text">題庫</span>
+      </button>
+      <button class="btn-icon-nav" id="btnOpenHelp" title="遊戲玩法與主持人引導">
+        <span>📖</span> <span class="nav-text">規則</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- 主操作容器 -->
+  <main class="app-container">
+    <!-- 狀態資訊列：分類與時間設定、當前苦主、傳遞次數、累計題數 -->
+    <section class="status-bar-card" aria-label="遊戲狀態">
+      <!-- 頂行：出題分類與炸彈秒數區間 -->
+      <div class="status-row-bottom">
+        <div class="picker-group">
+          <label for="selectPlayCategory" class="picker-label">🎯 分類：</label>
+          <select class="form-select picker-select" id="selectPlayCategory" title="選擇出題分類">
+            <option value="ALL">🌐 全部分類 (180 題)</option>
+          </select>
+        </div>
+        <div class="picker-group picker-group-time">
+          <label for="selectBombDuration" class="picker-label">⏱️ 秒數：</label>
+          <select class="form-select picker-select" id="selectBombDuration" title="選擇炸彈隨機引爆區間">
+            <option value="15-30">15~30秒 (2~5人・極速)</option>
+            <option value="20-45" selected>20~45秒 (6~10人・標準)</option>
+            <option value="30-60">30~60秒 (10~15人・持久)</option>
+            <option value="45-90">45~90秒 (15~20人・大團)</option>
+            <option value="60-120">60~120秒 (20人+・深度聊)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 底行：當前苦主、已傳遞、累計 3 區 -->
+      <div class="status-row-top status-row-grid3">
+        <!-- 區塊 1: 當前苦主 (點擊隨機抽人) -->
+        <button class="status-card-pill status-card-player" id="btnQuickSpinPlayer" title="點擊隨機抽取下一位苦主">
+          <div class="status-card-header">
+            <span>🎯 當前苦主</span>
+            <span class="spin-hint-icon">🎲</span>
+          </div>
+          <div class="status-card-value">
+            <span class="current-player-name" id="currentPlayerDisplay">自由傳機</span>
+          </div>
+        </button>
+
+        <!-- 區塊 2: 安全傳遞次數 -->
+        <div class="status-card-pill status-card-pass">
+          <div class="status-card-header">
+            <span>🔥 已傳遞</span>
+          </div>
+          <div class="status-card-value">
+            <span class="pass-count-num" id="passCountDisplay">0</span>
+            <span class="status-card-unit">次</span>
+          </div>
+        </div>
+
+        <!-- 區塊 3: 累計題數 -->
+        <div class="status-card-pill status-card-round">
+          <div class="status-card-header">
+            <span>📋 累計</span>
+          </div>
+          <div class="status-card-value">
+            <span class="round-count-num" id="roundCountDisplay">1</span>
+            <span class="status-card-unit">題</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 舞台核心區塊 -->
+    <section class="stage-card" id="stageCard">
+      <!-- 模式切換開關 -->
+      <div class="mode-switch-group" role="tablist">
+        <button class="mode-btn active" id="btnModeBomb" role="tab" aria-selected="true">
+          💣 限時炸彈
+        </button>
+        <button class="mode-btn" id="btnModeCode" role="tab" aria-selected="false">
+          🔢 終極密碼
+        </button>
+      </div>
+
+      <!-- 模式一：限時炸彈展示區 -->
+      <div class="bomb-stage-area active" id="bombStageArea">
+        <div class="bomb-visual-wrap">
+          <div class="bomb-orb state-idle" id="bombOrb" aria-hidden="true">
+            <span class="bomb-emoji" id="bombEmoji">💣</span>
+            <span class="bomb-status-text" id="bombStatusText">準備點燃</span>
+          </div>
+        </div>
+
+        <div class="prompt-card" id="promptCard">
+          <div class="prompt-meta-bar">
+            <span class="word-category-badge" id="categoryBadge">分類：生活常識</span>
+            <span class="bomb-tip-badge" id="bombTipBadge">回答後立即按「傳給下一位」</span>
+            <button type="button" class="btn-toggle-example" id="btnToggleExample" title="切換顯示或隱藏舉例提示">👁️ 隱藏舉例</button>
+          </div>
+          <div class="prompt-text" id="promptDisplay">說出一種圓形的水果</div>
+          <div class="prompt-example" id="exampleDisplay">如：蘋果、西瓜、橘子</div>
+        </div>
+      </div>
+
+      <!-- 模式二：終極密碼展示區 -->
+      <div class="code-stage-area" id="codeStageArea">
+        <div class="code-range-controls">
+          <span class="code-range-label">設定範圍：</span>
+          <button class="range-preset-btn active" data-max="100">1~100</button>
+          <button class="range-preset-btn" data-max="500">1~500</button>
+          <button class="range-preset-btn" data-max="1000">1~1000</button>
+          <button class="range-preset-btn" id="btnResetCode">🔄 重置</button>
+        </div>
+
+        <div class="code-display-box">
+          <div class="code-range-title">安全區間</div>
+          <div class="code-range-numbers">
+            <span class="code-bound" id="codeMinDisplay">1</span>
+            <span class="code-tilde">~</span>
+            <span class="code-bound" id="codeMaxDisplay">100</span>
+          </div>
+          <div class="code-hint-msg" id="codeHintMsg">請輸入數字避開神秘炸彈密碼！</div>
+        </div>
+
+        <form class="code-input-form" id="codeInputForm">
+          <input type="number" class="code-number-input" id="inputGuessNumber" placeholder="輸入數字..." inputmode="numeric" required>
+          <button type="submit" class="btn-guess-submit" id="btnGuessSubmit">🎯 猜測</button>
+        </form>
+
+        <div class="code-history-bar" id="codeHistoryBar" aria-label="歷史猜測紀錄"></div>
+      </div>
+
+      <!-- 爆炸結算覆蓋面板 (兩模式共用) -->
+      <div class="explosion-overlay" id="explosionOverlay">
+        <div class="explosion-badge">💥 BOOM！炸彈引爆！</div>
+        <div class="explosion-victim" id="explosionVictimText">苦主請接受現場懲罰！</div>
+        <div class="penalty-box" id="penaltyBox">
+          <div class="penalty-label">🎲 本回合懲罰：</div>
+          <div class="penalty-text" id="penaltyText">點擊下方按鈕抽取現場懲罰！</div>
+        </div>
+        <div class="explosion-actions">
+          <button class="btn-draw-penalty" id="btnDrawPenalty">🎲 抽現場懲罰</button>
+          <button class="btn-next-round" id="btnNextRound">🔄 下一回合</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 底部操作列 (限時炸彈模式顯示) -->
+    <section class="controls-bottom-bar" id="bombControlsBar" aria-label="限時炸彈操作按鈕">
+      <button class="btn-action-skip" id="btnNextQuestion" title="換一題">
+        <span>⏭️</span> 換題
+      </button>
+      <button class="btn-action-main state-ready" id="btnMainBombAction" title="點燃炸彈或傳給下一位">
+        <span id="mainActionIcon">🔥</span>
+        <span id="mainActionText">點燃炸彈！</span>
+      </button>
+      <button class="btn-action-stop" id="btnStopBomb" title="強制停止炸彈">
+        <span>🛑</span> 停止
+      </button>
+    </section>
+  </main>
+
+  <!-- 彈窗 1：玩家名單與計分板 -->
+  <div class="modal-backdrop" id="modalPlayers" role="dialog" aria-modal="true" aria-labelledby="modalPlayersTitle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h2 id="modalPlayersTitle">👥 玩家名單與苦主轉盤</h2>
+        <button class="btn-close-modal" data-close="modalPlayers" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="player-add-row">
+          <input type="text" class="form-input" id="inputNewPlayer" placeholder="輸入玩家暱稱（例如：小明、阿智）" maxlength="16">
+          <button class="btn-primary-inline" id="btnAddPlayer">➕ 加入</button>
+        </div>
+        <div class="player-spin-bar">
+          <button class="btn-spin-wheel" id="btnSpinPlayer">🎯 隨機抽下一位苦主</button>
+          <button class="btn-icon-nav" id="btnClearPlayers" title="清空名單改回自由傳機">🗑️ 清空</button>
+        </div>
+        <div class="form-group">
+          <label for="selectPassOrder" class="form-label">傳遞輪換方式：</label>
+          <select class="form-select" id="selectPassOrder">
+            <option value="sequential">🔁 依序輪流傳遞（圍圈傳手機推薦）</option>
+            <option value="random">🎲 隨機點名下一位（大螢幕投影推薦）</option>
+          </select>
+        </div>
+        <div class="players-legend-bar">💥 爆炸次數（被炸自動 +1）｜ 🛡️ 免死金牌（可抵銷懲罰）</div>
+        <div class="players-list-wrap" id="playersListWrap">
+          <!-- 由 JS 動態填入 -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：題庫管理中心 -->
+  <div class="modal-backdrop" id="modalBank" role="dialog" aria-modal="true" aria-labelledby="modalBankTitle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h2 id="modalBankTitle">⚙️ 題庫設定與管理中心</h2>
+        <button class="btn-close-modal" data-close="modalBank" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="bank-tabs" role="tablist">
+          <button class="bank-tab-btn active" data-tab="tabMode" role="tab">🎲 出題模式</button>
+          <button class="bank-tab-btn" data-tab="tabList" role="tab">📋 題庫總覽 (<span id="bankCount">0</span>)</button>
+          <button class="bank-tab-btn" data-tab="tabAdd" role="tab">➕ 新增題目</button>
+          <button class="bank-tab-btn" data-tab="tabIO" role="tab">💾 匯出/匯入</button>
+        </div>
+
+        <!-- 分頁 1: 出題模式 -->
+        <div class="bank-tab-pane active" id="tabMode">
+          <div class="form-group">
+            <label class="form-label">選擇出題模式：</label>
+            <select class="form-select" id="selectPlayMode">
+              <option value="random">🎲 題庫隨機出題（推薦）</option>
+              <option value="checked_only">🎯 僅出勾選題目（自選精選題庫）</option>
+              <option value="sequential">📜 循序依序出題（排程模式）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">傳遞後自動換新題目：</label>
+            <select class="form-select" id="selectAutoNextOnPass">
+              <option value="false" selected>🔒 同題接龍（大家輪流答同一題，直到爆炸）</option>
+              <option value="true">⚡ 每傳換題（每次傳給下一位都換新題目）</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 分頁 2: 題庫總覽 -->
+        <div class="bank-tab-pane" id="tabList">
+          <div class="table-actions-bar">
+            <div class="table-actions-left">
+              <button class="btn-icon-nav" id="btnCheckAll">✅ 全選</button>
+              <button class="btn-icon-nav" id="btnUncheckAll">❌ 全部取消</button>
+              <button class="btn-icon-nav" id="btnResetDefault">🔄 重設原廠</button>
+            </div>
+            <div class="category-filter-box">
+              <label for="selectCategoryFilter" class="filter-label">分類：</label>
+              <select class="form-select filter-select" id="selectCategoryFilter">
+                <option value="ALL">🌐 全部分類</option>
+              </select>
+            </div>
+          </div>
+          <div class="questions-table-wrap">
+            <table class="q-table">
+              <thead>
+                <tr>
+                  <th class="col-index-th">#</th>
+                  <th class="col-check">出題</th>
+                  <th class="col-category-th">分類</th>
+                  <th>題目與範例</th>
+                  <th class="col-op">操作</th>
+                </tr>
+              </thead>
+              <tbody id="questionsTableBody">
+                <!-- 由 JS 動態填入 -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 分頁 3: 新增題目 -->
+        <div class="bank-tab-pane" id="tabAdd">
+          <div class="form-group">
+            <label class="form-label">題目分類（建議 4 字）：</label>
+            <input type="text" class="form-input" id="inputNewCategory" placeholder="例如：生活常識、團契聖經" value="自訂題目">
+          </div>
+          <div class="form-group">
+            <label class="form-label">題目內容：</label>
+            <input type="text" class="form-input" id="inputNewPrompt" placeholder="例如：說出一種紅色的水果">
+          </div>
+          <div class="form-group">
+            <label class="form-label">回答範例 (選填)：</label>
+            <input type="text" class="form-input" id="inputNewExample" placeholder="例如：如：草莓、蘋果、櫻桃">
+          </div>
+          <button class="btn-primary-block" id="btnSaveNewQuestion">💾 儲存並加入題庫</button>
+        </div>
+
+        <!-- 分頁 4: TXT 匯出 / 匯入 -->
+        <div class="bank-tab-pane" id="tabIO">
+          <div class="form-group">
+            <label class="form-label">TXT 批次匯入（格式：分類 | 題目 | 範例）：</label>
+            <textarea class="form-textarea" id="textareaImport" rows="5" placeholder="生活常識 | 說出一種圓形的水果 | 如：蘋果、西瓜&#10;團契聖經 | 說出一位十二門徒 | 如：彼得、約翰"></textarea>
+            <button class="btn-primary-block" id="btnExecuteImport">📥 匯入至題庫</button>
+          </div>
+          <div class="divider-line"></div>
+          <div class="form-group">
+            <button class="btn-icon-nav" id="btnDownloadTxt">📤 匯出題庫為 TXT 文字檔</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：遊戲規則與主持人引導 (黃金四要素) -->
+  <div class="modal-backdrop" id="modalHelp" role="dialog" aria-modal="true" aria-labelledby="modalHelpTitle">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h2 id="modalHelpTitle">📖 遊戲玩法與主持人引導</h2>
+        <button class="btn-close-modal" data-close="modalHelp" aria-label="關閉">&times;</button>
+      </div>
+      <div class="modal-body help-modal-body">
+        <!-- 1. 基礎破冰流程 -->
+        <section class="help-section">
+          <h3 class="help-section-title">🎯 一、基礎破冰流程（30 秒快速上手）</h3>
+          <ol class="help-steps-list">
+            <li><strong>點燃炸彈</strong>：點擊「🔥 點燃炸彈！」啟動隱藏倒數計時，系統會隨機決定引爆秒數（誰都不知道何時會炸！）。</li>
+            <li><strong>快問快答傳機</strong>：拿著手機的人必須大聲說出符合題目的答案（不可重複前面講過的答案），講完立刻按下「🔥 傳給下一位！」並把手機遞給下一個人。</li>
+            <li><strong>爆炸抽懲罰</strong>：炸彈在誰手上發出「💥 BOOM！」爆炸聲，該玩家就是本回合苦主，點擊「🎲 抽現場懲罰」接受趣味挑戰！</li>
+          </ol>
+        </section>
+
+        <!-- 2. 聚會計分玩法 -->
+        <section class="help-section">
+          <h3 class="help-section-title">🏆 二、聚會計分玩法（兩種推薦模式）</h3>
+          <div class="help-modes-grid">
+            <div class="help-mode-card">
+              <h4>💣 懲罰制【誰是未爆彈】</h4>
+              <p>打開「👥 玩家」輸入大家暱稱，每次炸彈爆炸就幫苦主記上 `💥 +1`。累積滿 3 次爆炸的人，聚會結束要請大家喝飲料或執行終極大冒險！</p>
+            </div>
+            <div class="help-mode-card">
+              <h4>🛡️ 積分制【拆彈特務賽】</h4>
+              <p>每回合開局預設每人 1 張「🛡️ 免死金牌」，被炸到時可消耗金牌抵銷懲罰。最後金牌最多且爆炸次數最少的人榮獲「拆彈專家」稱號！</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. 遊戲專屬懲罰與特權 -->
+        <section class="help-section">
+          <h3 class="help-section-title">🎯 三、遊戲專屬懲罰與特權</h3>
+          <ul class="help-rules-list">
+            <li><strong>💥 輸家極限處罰（現場抽籤）</strong>：內建 12 則爆笑現場懲罰（深情歌劇腔唸答案、被炸飛定格 3 秒拍照、慢動作爆炸特寫等），亦可自行現場加碼。</li>
+            <li><strong>🛡️ 贏家專屬特權（手速王獎勵）</strong>：成功在爆炸前一秒驚險傳出去的人，獲得「下回合指定題庫分類權」或「指定下一位首發苦主」特權！</li>
+          </ul>
+        </section>
+
+        <!-- 4. 主持人引導專區（結語輪播卡片） -->
+        <section class="help-section help-leader-section">
+          <h3 class="help-section-title">✝️ 四、主持人引導專區（破冰收尾結語）</h3>
+          <div class="closing-carousel-card">
+            <div class="closing-card-title" id="closingCardTitle"></div>
+            <div class="closing-sub-block">
+              <div class="closing-sub-label">💣 限時炸彈結語</div>
+              <p class="closing-card-text" id="closingCardBombText"></p>
+            </div>
+            <div class="closing-sub-block">
+              <div class="closing-sub-label">🔢 終極密碼結語</div>
+              <p class="closing-card-text" id="closingCardCodeText"></p>
+            </div>
+            <div class="closing-carousel-controls">
+              <button class="btn-carousel-nav" id="btnPrevCard" aria-label="上一篇">◀ 上一篇</button>
+              <span class="closing-card-counter" id="closingCardCounter">1 / 4</span>
+              <button class="btn-carousel-nav" id="btnNextCard" aria-label="下一篇">下一篇 ▶</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/app.js?v=1.0.9"></script>
+</body>
+</html>

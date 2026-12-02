@@ -1,0 +1,21 @@
+{
+  "id": "pass-the-bomb",
+  "name": "限時炸彈 & 終極密碼 (Pass the Bomb)",
+  "description": "聚會尖叫首選！支援「限時炸彈傳機答題」與「終極密碼猜數」雙模式，隨機抽苦主與現場懲罰！",
+  "category": "刺激反應",
+  "howToPlay": "玩法：點燃炸彈看題回答 ➔ 迅速傳給下一位 ➔ 誰手上爆炸就抽懲罰！",
+  "icon": "💣",
+  "color": "#ef4444",
+  "tags": [
+    "破冰",
+    "刺激",
+    "限時",
+    "終極密碼",
+    "懲罰"
+  ],
+  "minPlayers": 2,
+  "maxPlayers": 20,
+  "author": "DualBear Games",
+  "version": "1.0.0",
+  "entry": "index.html"
+}
