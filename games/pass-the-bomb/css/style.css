@@ -973,7 +973,13 @@ html, body {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+  table-layout: fixed;
 }
+
+.col-index-th { width: 38px; }
+.col-check { width: 44px; }
+.col-category-th { width: 92px; }
+.col-op { width: 48px; }
 
 .q-table th {
   position: sticky;
@@ -988,6 +994,7 @@ html, body {
 .q-table td {
   padding: 8px;
   border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  word-break: break-word;
 }
 
 .cell-index, .cell-center, .col-index-th, .col-check, .col-op {
@@ -1220,5 +1227,20 @@ html, body {
 
   .help-modes-grid {
     grid-template-columns: 1fr;
+  }
+
+  /* 手機端題庫表格欄寬鎖定與壓縮 */
+  .col-index-th { width: 28px; }
+  .col-check { width: 32px; }
+  .col-category-th { width: 48px; }
+  .col-op { width: 38px; }
+
+  .q-table th, .q-table td {
+    padding: 6px 4px;
+    font-size: 12px;
+  }
+
+  .cell-category {
+    white-space: normal;
   }
 }

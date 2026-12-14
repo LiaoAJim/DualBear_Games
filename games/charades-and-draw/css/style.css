@@ -1123,6 +1123,7 @@ body {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+  table-layout: fixed;
 }
 
 .q-table th {
@@ -1141,6 +1142,7 @@ body {
 .q-table td {
   padding: 8px 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  word-break: break-word;
 }
 
 .q-table tr:hover {
@@ -1324,5 +1326,16 @@ body {
   .btn-action-pass, .btn-action-timer {
     font-size: 12px;
     padding: 10px 6px;
+  }
+
+  /* 手機端題庫表格欄寬鎖定與壓縮，防止切單一分類時題目欄被擠扁 */
+  .col-index-th { width: 28px; }
+  .col-check { width: 32px; }
+  .col-category-th { width: 48px; }
+  .col-op { width: 38px; }
+
+  .q-table th, .q-table td {
+    padding: 6px 4px;
+    font-size: 12px;
   }
 }
