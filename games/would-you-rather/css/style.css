@@ -1409,6 +1409,12 @@ body {
   cursor: pointer;
 }
 
+.filter-select-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
 @media (max-width: 640px) {
   .nav-text {
     display: none;
@@ -1477,9 +1483,48 @@ body {
   min-width: 0;
 }
 
+.filter-select-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
 @media (max-width: 640px) {
   .info-picker-group:not(.info-picker-cycle),
   .timer-box-wrapper {
     grid-column: 1 / -1;
+  }
+}
+
+.toolbar-right {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.toolbar-right .btn-action-sm {
+  white-space: nowrap;
+  flex: 0 0 auto;
+  width: auto;
+}
+.toolbar-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+}
+.filter-select-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+@media (max-width: 640px) {
+  .toolbar-right {
+    gap: 4px;
+  }
+  .toolbar-right .btn-action-sm {
+    padding: 5px 6px;
+    font-size: 11.5px;
   }
 }
