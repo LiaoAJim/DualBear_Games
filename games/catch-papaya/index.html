@@ -1186,10 +1186,8 @@ fill="#F2789F" stroke="#4A3226" stroke-width="2" stroke-linejoin="round"/>
     </div>
     <div class="modal-body">
       <div class="bank-tabs" role="tablist">
-        <button type="button" class="bank-tab-btn active" data-tab="tabSettings" role="tab">🎲 規則設定</button>
-        <button type="button" class="bank-tab-btn" data-tab="tabList" role="tab">📋 題庫 (<span id="bankCount">0</span>)</button>
-        <button type="button" class="bank-tab-btn" data-tab="tabAdd" role="tab">➕ 新增</button>
-        <button type="button" class="bank-tab-btn" data-tab="tabIO" role="tab">💾 匯出/匯入</button>
+        <button type="button" class="bank-tab-btn active" data-tab="tabSettings" role="tab">🎲 模式</button>
+        <button type="button" class="bank-tab-btn" data-tab="tabList" role="tab">📋 題庫</button>
       </div>
 
       <!-- 分頁 1: 規則與出題設定 -->
@@ -1247,8 +1245,32 @@ fill="#F2789F" stroke="#4A3226" stroke-width="2" stroke-linejoin="round"/>
         <div class="table-actions-bar">
           <div class="table-actions-left">
             <button type="button" class="btn-icon-nav" id="btnCheckAll">✅ 全選</button>
-            <button type="button" class="btn-icon-nav" id="btnUncheckAll">❌ 取消</button>
-            <button type="button" class="btn-icon-nav" id="btnResetDefault">🔄 重設</button>
+            <button type="button" class="btn-icon-nav" id="btnUncheckAll">❌ 全部取消</button>
+            <button type="button" class="btn-icon-nav" id="btnResetDefault">🔄 重設原廠</button>
+            <button type="button" class="btn-icon-nav" id="btnToggleAdd">➕ 新增</button>
+            <button type="button" class="btn-icon-nav" id="btnToggleIO">💾 匯出/匯入</button>
+          </div>
+          <!-- 新增話題（折疊面板） -->
+          <div class="bank-tab-pane" id="tabAdd">
+            <div class="form-group">
+              <label for="inputNewCategory" class="form-label">話題分類（建議 4 字）：</label>
+              <input type="text" class="form-input" id="inputNewCategory" placeholder="例如：輕鬆破冰、團契聖經" value="自訂話題" />
+            </div>
+            <div class="form-group">
+              <label for="inputNewTopicText" class="form-label">話題內容：</label>
+              <input type="text" class="form-input" id="inputNewTopicText" placeholder="例如：分享一件這週讓你最感恩的事！" />
+            </div>
+            <button type="button" class="btn-primary-block" id="btnSaveNewTopic">💾 儲存並加入題庫</button>
+          </div>
+          <!-- TXT 匯出/匯入（折疊面板） -->
+          <div class="bank-tab-pane" id="tabIO">
+            <div class="form-group">
+              <label for="textareaImport" class="form-label">TXT 批次匯入（格式：分類 | 話題內容）：</label>
+              <textarea class="form-textarea" id="textareaImport" rows="5" placeholder="輕鬆破冰 | 分享一件最近開心的小事！&#10;團契聖經 | 分享一句最感動你的經文！"></textarea>
+              <button type="button" class="btn-primary-block" id="btnExecuteImport">📥 匯入至題庫</button>
+            </div>
+            <div class="divider-line"></div>
+            <button type="button" class="btn-icon-nav" id="btnDownloadTxt">📤 匯出話題卡為 TXT 文字檔</button>
           </div>
           <div class="category-filter-box">
             <label for="selectCategoryFilter" class="form-label">分類：</label>
@@ -1256,6 +1278,7 @@ fill="#F2789F" stroke="#4A3226" stroke-width="2" stroke-linejoin="round"/>
               <option value="ALL">🌐 全部</option>
             </select>
           </div>
+          <div class="bank-checked-count">已勾選 <span id="bankCount">0</span> 題</div>
         </div>
         <div class="questions-table-wrap">
           <table class="q-table">
@@ -1271,30 +1294,6 @@ fill="#F2789F" stroke="#4A3226" stroke-width="2" stroke-linejoin="round"/>
             <tbody id="topicsTableBody"></tbody>
           </table>
         </div>
-      </div>
-
-      <!-- 分頁 3: 新增話題 -->
-      <div class="bank-tab-pane" id="tabAdd">
-        <div class="form-group">
-          <label for="inputNewCategory" class="form-label">話題分類（建議 4 字）：</label>
-          <input type="text" class="form-input" id="inputNewCategory" placeholder="例如：輕鬆破冰、團契聖經" value="自訂話題" />
-        </div>
-        <div class="form-group">
-          <label for="inputNewTopicText" class="form-label">話題內容：</label>
-          <input type="text" class="form-input" id="inputNewTopicText" placeholder="例如：分享一件這週讓你最感恩的事！" />
-        </div>
-        <button type="button" class="btn-primary-block" id="btnSaveNewTopic">💾 儲存並加入題庫</button>
-      </div>
-
-      <!-- 分頁 4: TXT 匯出/匯入 -->
-      <div class="bank-tab-pane" id="tabIO">
-        <div class="form-group">
-          <label for="textareaImport" class="form-label">TXT 批次匯入（格式：分類 | 話題內容）：</label>
-          <textarea class="form-textarea" id="textareaImport" rows="5" placeholder="輕鬆破冰 | 分享一件最近開心的小事！&#10;團契聖經 | 分享一句最感動你的經文！"></textarea>
-          <button type="button" class="btn-primary-block" id="btnExecuteImport">📥 匯入至題庫</button>
-        </div>
-        <div class="divider-line"></div>
-        <button type="button" class="btn-icon-nav" id="btnDownloadTxt">📤 匯出話題卡為 TXT 文字檔</button>
       </div>
     </div>
   </div>
@@ -1326,7 +1325,7 @@ fill="#F2789F" stroke="#4A3226" stroke-width="2" stroke-linejoin="round"/>
           </div>
           <div class="help-mode-card">
             <h4>🙈 盲眼指揮官合作賽</h4>
-            <p>2 人一組：A 閉眼只負責左右滑動，B 看螢幕大聲指揮閃避壞木瓜！依各組總分決出最佳默契拍檔。</p>
+            <p>2 人一組：A 閉眼只負責左右滑動，B 看螢幕大聲指揮閃避壞木瓜（此模式木瓜掉落速度放慢為 65%，方便口令引導）！依各組總分決出最佳默契拍檔。</p>
           </div>
         </div>
       </section>

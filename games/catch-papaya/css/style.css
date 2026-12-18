@@ -737,6 +737,10 @@ h1 .accent { color: var(--orange-deep); }
 
 .table-actions-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 .table-actions-left, .category-filter-box { display: flex; align-items: center; gap: 6px; }
+.table-actions-left { flex-wrap: wrap; }
+.category-filter-box { width: 100%; }
+.category-filter-box .form-label { white-space: nowrap; flex-shrink: 0; margin-bottom: 0; }
+.bank-checked-count { width: 100%; font-size: 13px; font-weight: 700; color: #60a5fa; }
 .questions-table-wrap { max-height: 300px; overflow-y: auto; border: 1px solid var(--surface-border); border-radius: 10px; }
 .q-table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
 .col-index-th { width: 38px; text-align: center; }
@@ -777,16 +781,25 @@ h1 .accent { color: var(--orange-deep); }
   .game-badge, .nav-text { display: none; }
   .btn-icon-nav { padding: 6px 9px; font-size: 12.5px; }
   .settings-grid-2, .help-modes-grid { grid-template-columns: 1fr; }
-  .col-index-th { width: 28px; }
-  .col-check { width: 32px; }
-  .col-category-th { width: 48px; }
-  .col-op { width: 38px; }
-  .q-table th, .q-table td { padding: 6px 4px; font-size: 12px; }
+  .q-table { width: 100%; min-width: 0; table-layout: fixed; }
+  .col-index-th { width: 22px; text-align: center; }
+  .col-check { width: 34px; white-space: nowrap; text-align: center; }
+  .col-category-th { width: 46px; }
+  .col-op { width: 42px; white-space: nowrap; text-align: center; }
+  .q-table th, .q-table td { padding: 6px 2px; font-size: 12px; }
+  .btn-del-topic { padding: 4px 5px; min-width: 28px; }
   .cell-category { white-space: normal; }
 }
 @media (max-height: 640px) {
   .cast .koala { width: 75px; }
   .cast .bear { width: 64px; }
+  .q-table { width: 100%; min-width: 0; table-layout: fixed; }
+  .q-table th, .q-table td { padding: 6px 2px; font-size: 12px; }
+  .col-index-th { width: 22px; text-align: center; }
+  .col-check { width: 34px; white-space: nowrap; text-align: center; }
+  .col-category-th { width: 46px; }
+  .col-op { width: 42px; white-space: nowrap; text-align: center; }
+  .btn-del-topic { padding: 4px 5px; min-width: 28px; }
   h1 { font-size: 30px; }
   .overlay { justify-content: flex-start; }
 }

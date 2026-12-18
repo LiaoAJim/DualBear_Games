@@ -280,6 +280,16 @@ class CatchPapayaApp {
         document.getElementById(id)?.classList.add('active');
       });
     });
+    const toggleSubPane = (targetId) => {
+      const target = document.getElementById(targetId);
+      if (!target) return;
+      const isOpen = target.classList.contains('active');
+      document.getElementById('tabAdd')?.classList.remove('active');
+      document.getElementById('tabIO')?.classList.remove('active');
+      if (!isOpen) target.classList.add('active');
+    };
+    document.getElementById('btnToggleAdd')?.addEventListener('click', () => toggleSubPane('tabAdd'));
+    document.getElementById('btnToggleIO')?.addEventListener('click', () => toggleSubPane('tabIO'));
     this.selectCategoryFilter.addEventListener('change', e => {
       this.selectedFilterCat = e.target.value;
       this.renderTopicsTable();
@@ -902,7 +912,9 @@ class CatchPapayaApp {
   renderTopicsTable() {
     const set = new Set(this.bank.checkedIds);
     const list = this.getFilteredTopics();
-    this.bankCount.textContent = this.bank.topics.length;
+    if (this.bankCount) {
+      this.bankCount.textContent = this.bank.checkedIds.length;
+    }
 
     if (list.length === 0) {
       this.topicsTableBody.innerHTML = '<tr><td colspan="5" class="cell-center">此分類目前沒有話題，請新增或切換分類！</td></tr>';
