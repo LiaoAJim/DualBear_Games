@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>誰是臥底 (Undercover) - 經典心機破冰遊戲</title>
   <meta name="description" content="聚會派對必玩！平民、臥底與白板的心機推理演技大考驗，一台手機輪流傳看即可開玩！">
-  <link rel="stylesheet" href="css/style.css?v=1.3.9">
+  <link rel="stylesheet" href="css/style.css?v=1.3.10">
 </head>
 <body>
   <!-- 頂部導航列 -->
@@ -156,12 +156,6 @@
         </div>
       </div>
 
-      <!-- 首位發言者橫幅 -->
-      <div class="speaker-banner">
-        <div class="speaker-title">🎤 本輪首先發言：</div>
-        <div class="speaker-name" id="speakerName">3 號玩家</div>
-      </div>
-
             <!-- 投票處決操作指引橫幅 -->
       <div class="vote-guide-banner">
         <div class="vote-guide-icon">🗳️</div>
@@ -177,6 +171,11 @@
       </div>
 
       <div class="bottom-actions play-bottom-actions">
+        <!-- 首位發言者橫幅（置於輪次／存活統計上方） -->
+        <div class="speaker-banner">
+          <div class="speaker-title">🎤 本輪首先發言：</div>
+          <div class="speaker-name" id="speakerName">3 號玩家</div>
+        </div>
         <div class="round-status-row">
           <span class="round-info" id="roundInfo">第 1 輪發言</span>
           <span class="alive-counter" id="aliveCounter">存活：5 / 5 人</span>
@@ -432,9 +431,11 @@
         <section class="manage-panel" id="panelList">
           <div class="panel-toolbar">
             <div class="toolbar-right">
-              <button class="btn-action-sm" id="btnSelectAll">✅ 全選</button>
-              <button class="btn-action-sm" id="btnClearSelection">❌ 全部取消</button>
-              <button class="btn-action-sm btn-danger-sm" id="btnResetDefault" title="恢復官方預設題庫">🔄 重設原廠</button>
+              <div class="toolbar-core-actions">
+                <button class="btn-action-sm" id="btnSelectAll">✅ 全選</button>
+                <button class="btn-action-sm" id="btnClearSelection">❌ 全部取消</button>
+                <button class="btn-action-sm btn-danger-sm" id="btnResetDefault" title="恢復官方預設題庫">🔄 重設原廠</button>
+              </div>
               <button class="btn-action-sm btn-toggle-tool" id="btnUcToggleAdd" type="button">➕ 新增</button>
               <button class="btn-action-sm btn-toggle-tool" id="btnUcToggleIO" type="button">💾 匯出/匯入</button>
             </div>
@@ -540,7 +541,7 @@
   </aside>
 
   <!-- 引入模組化腳本 -->
-  <script type="module" src="js/app.js?v=1.4.0"></script>
+  <script type="module" src="js/app.js?v=1.4.1"></script>
 </body>
 </html>
 

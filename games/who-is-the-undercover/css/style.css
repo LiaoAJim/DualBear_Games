@@ -934,6 +934,11 @@ input:checked + .slider-round:before {
   padding: 0.55rem 0.85rem;
 }
 
+/* 首位發言橫幅已移入底部按鈕區，移除原本的下間距 */
+.play-bottom-actions .speaker-banner {
+  margin-bottom: 0;
+}
+
 .btn-main {
   flex: 1;
   background: linear-gradient(135deg, #2563eb, #1d4ed8);
@@ -1729,6 +1734,24 @@ input:checked + .slider-round:before {
   .toolbar-right .btn-action-sm {
     padding: 5px 6px;
     font-size: 11.5px;
+  }
+}
+
+/* 題庫分頁：全選／全部取消／重設原廠固定同排 */
+.toolbar-core-actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+@media (max-width: 360px) {
+  .toolbar-right,
+  .toolbar-core-actions {
+    gap: 3px;
+  }
+  .toolbar-right .btn-action-sm {
+    padding: 4px 5px;
+    font-size: 11px;
   }
 }
 

@@ -690,6 +690,14 @@ class UndercoverGame {
     return this.words.filter(w => w.category === cat);
   }
 
+  // 更新題庫分頁的勾選統計（依目前分類篩選）
+  updateListCount() {
+    if (!this.listCountBadge) return;
+    const filtered = this.getFilteredWords();
+    const selectedCount = filtered.filter(w => this.selectedIds.has(w.id)).length;
+    this.listCountBadge.textContent = `共 ${selectedCount} 題 (全題庫 ${this.words.length} 題)`;
+  }
+
   // 渲染題庫管理下拉選單（含各分類題數統計）
   populateCatDropdowns() {
     if (!this.selectFilterCat) return;
@@ -717,9 +725,7 @@ class UndercoverGame {
     this.populateCatDropdowns();
 
     const filtered = this.getFilteredWords();
-    if (this.listCountBadge) {
-      this.listCountBadge.textContent = `共 ${filtered.length} 題 (全題庫 ${this.words.length} 題)`;
-    }
+    this.updateListCount();
 
     this.questionListContainer.innerHTML = '';
     if (filtered.length === 0) {
@@ -759,6 +765,7 @@ class UndercoverGame {
           this.selectedIds.delete(item.id);
         }
         this.saveSelectedIds();
+        this.updateListCount();
         this.updateModeUI();
       });
 
