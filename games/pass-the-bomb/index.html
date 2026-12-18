@@ -198,9 +198,9 @@
       </div>
       <div class="modal-body">
         <div class="bank-tabs" role="tablist">
-          <button class="bank-tab-btn active" data-tab="tabMode" role="tab">🎲 出題模式</button>
-          <button class="bank-tab-btn" data-tab="tabList" role="tab">📋 題庫總覽 (<span id="bankCount">0</span>)</button>
-          <button class="bank-tab-btn" data-tab="tabPenalties" role="tab">💥 懲罰 (<span id="penaltyCount">12</span>)</button>
+          <button class="bank-tab-btn active" data-tab="tabMode" role="tab">🎲 模式</button>
+          <button class="bank-tab-btn" data-tab="tabList" role="tab">📋 題庫</button>
+          <button class="bank-tab-btn" data-tab="tabPenalties" role="tab">💥 懲罰</button>
         </div>
 
         <!-- 分頁 1: 出題模式 -->
@@ -233,10 +233,13 @@
               <button class="btn-icon-nav" id="btnToggleIOPanel" type="button">💾 匯出/匯入</button>
             </div>
             <div class="category-filter-box">
-              <label for="selectCategoryFilter" class="filter-label">分類：</label>
-              <select class="form-select filter-select" id="selectCategoryFilter">
-                <option value="ALL">🌐 全部分類</option>
-              </select>
+              <div class="filter-select-row">
+                <label for="selectCategoryFilter" class="filter-label">分類：</label>
+                <select class="form-select filter-select" id="selectCategoryFilter">
+                  <option value="ALL">🌐 全部分類</option>
+                </select>
+              </div>
+              <span class="count-badge" id="bombListCountBadge">已勾選 300 題</span>
             </div>
           </div>
 

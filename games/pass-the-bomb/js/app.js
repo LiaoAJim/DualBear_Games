@@ -571,7 +571,7 @@ class PassTheBombApp {
     this.penaltiesListWrap.innerHTML = this.penalties.map((text, idx) => `
       <div class="penalty-item-row">
         <span class="penalty-item-idx">${idx + 1}.</span>
-        <input type="text" class="penalty-edit-input" data-p-idx="${idx}" value="${text.replace(/"/g, '&quot;')}" maxlength="80" />
+        <textarea class="penalty-edit-input" data-p-idx="${idx}" rows="2" maxlength="80">${text.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</textarea>
         <button type="button" class="btn-del-penalty" data-del-p="${idx}" title="刪除這則懲罰">🗑️</button>
       </div>
     `).join('');
@@ -706,7 +706,9 @@ class PassTheBombApp {
   renderBankTable() {
     const checkedSet = new Set(this.bank.checkedIds);
     const filtered = this.getFilteredQuestions();
-    this.bankCount.textContent = this.bank.questions.length;
+    if (this.bankCount) this.bankCount.textContent = this.bank.questions.length;
+    const badge = document.getElementById('bombListCountBadge');
+    if (badge) badge.textContent = `已勾選 ${this.bank.checkedIds.length} 題`;
 
     if (filtered.length === 0) {
       this.questionsTableBody.innerHTML = `
