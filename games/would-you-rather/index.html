@@ -58,7 +58,10 @@
           <span>剩 3 題</span>
         </div>
       </div>
-      <div class="counter-text" id="counterText">第 1 題</div>
+      <div class="counter-card" id="counterText">
+        <div class="counter-card-label">📋 累計</div>
+        <div class="counter-card-val"><span id="counterNum">1</span> <span class="counter-card-unit">題</span></div>
+      </div>
     </section>
 
     <!-- 題目對決戰場 -->
@@ -111,7 +114,8 @@
   <aside class="modal-overlay" id="modalHelp" aria-hidden="true">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title">📖 極限二選一 規則與計分說明</h2>
+        <h2 class="modal-title">📖 規則與計分說明</h2>
+        <button class="btn-icon" id="btnCloseHelp" aria-label="關閉">✕</button>
       </div>
       <div class="modal-body">
         <div class="help-box">
@@ -200,9 +204,6 @@
             </div>
           </div>
         </div>
-      </div>
-      <div class="modal-footer">
-        <button class="btn-control btn-primary" id="btnCloseHelp">我知道了，開始玩！</button>
       </div>
     </div>
   </aside>
@@ -308,35 +309,15 @@
 
         <!-- 分頁 0: 出題模式 -->
         <section class="manage-panel active" id="panelMode">
-          <div class="mode-options-list">
-            <label class="mode-card">
-              <input type="radio" name="playMode" value="random" checked>
-              <div class="mode-info">
-                <div class="mode-title">🎲 題庫隨機出題 (預設推薦)</div>
-                <div class="mode-desc">在當前選定的分類中，打亂順序隨機出題，每題都是驚喜。</div>
-              </div>
-            </label>
-
-            <label class="mode-card">
-              <input type="radio" name="playMode" value="selected">
-              <div class="mode-info">
-                <div class="mode-title">🎯 僅出勾選的題目 (自選出題模式)</div>
-                <div class="mode-desc">只會在您在「題庫總覽」中打勾的題目裡出題！適合聚會前主持人挑選精選題。</div>
-              </div>
-            </label>
-
-            <label class="mode-card">
-              <input type="radio" name="playMode" value="sequential">
-              <div class="mode-info">
-                <div class="mode-title">📜 循序依序出題 (排程模式)</div>
-                <div class="mode-desc">按照題庫編號第 1 題、第 2 題由小到大依序出題，不打亂。</div>
-              </div>
-            </label>
+          <div class="settings-group">
+            <label for="selectWyrPlayMode" class="settings-label">🎲 選擇出題模式：</label>
+            <select class="manage-select" id="selectWyrPlayMode">
+              <option value="random">🎲 題庫隨機出題（預設推薦）</option>
+              <option value="selected">🎯 僅出勾選題目（自選精選題庫）</option>
+              <option value="sequential">📜 循序依序出題（排程模式）</option>
+            </select>
           </div>
 
-          <div class="help-box mode-status-box">
-            <span id="modeStatusText">目前已勾選：250 題。出題時將從中抽選。</span>
-          </div>
         </section>
       </div>
 

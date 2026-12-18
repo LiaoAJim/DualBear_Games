@@ -96,6 +96,7 @@ class WouldYouRatherGame {
       tabBtnMode: document.getElementById('tabBtnMode'),
       panelList: document.getElementById('panelList'),
       panelMode: document.getElementById('panelMode'),
+      selectWyrPlayMode: document.getElementById('selectWyrPlayMode'),
       btnWyrToggleAdd: document.getElementById('btnWyrToggleAdd'),
       btnWyrToggleIO: document.getElementById('btnWyrToggleIO'),
       wyrPanelAdd: document.getElementById('wyrPanelAdd'),
@@ -429,6 +430,15 @@ class WouldYouRatherGame {
 
     if (this.dom.tabBtnList) this.dom.tabBtnList.addEventListener('click', () => switchTab(this.dom.tabBtnList, this.dom.panelList));
     if (this.dom.tabBtnMode) this.dom.tabBtnMode.addEventListener('click', () => switchTab(this.dom.tabBtnMode, this.dom.panelMode));
+    if (this.dom.selectWyrPlayMode) {
+      this.dom.selectWyrPlayMode.value = this.playMode;
+      this.dom.selectWyrPlayMode.addEventListener('change', (e) => {
+        sound.playTap();
+        this.playMode = e.target.value;
+        try { localStorage.setItem(STORAGE_KEY_MODE, this.playMode); } catch (err) {}
+        this.updateModeStatusUI();
+      });
+    }
 
     if (this.dom.btnWyrToggleAdd && this.dom.wyrPanelAdd) {
       this.dom.btnWyrToggleAdd.addEventListener('click', () => {
@@ -1011,7 +1021,8 @@ class WouldYouRatherGame {
 
     const currentQ = this.activeQuestionPool[this.currentIndex];
     this.dom.badgeCategory.textContent = currentQ.categoryName || "極限二選一";
-    this.dom.counterText.textContent = `第 ${this.currentIndex + 1} 題`;
+    const cNum = document.getElementById('counterNum');
+    if (cNum) cNum.textContent = String(this.currentIndex + 1);
     this.dom.contentA.textContent = currentQ.optionA;
     this.dom.contentB.textContent = currentQ.optionB;
     this.updateCycleBadgeUI();

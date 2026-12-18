@@ -1463,10 +1463,37 @@ body {
 .cycle-status-badge {
   white-space: nowrap;
 }
-.counter-text {
-  white-space: nowrap;
-  flex-shrink: 0;
-  justify-self: end;
+.counter-card {
+  justify-self: stretch;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  background: rgba(15, 23, 42, 0.65);
+  gap: 12px;
+}
+.counter-card-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-sub);
+}
+.counter-card-val {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  font-size: 18px;
+  font-weight: 900;
+  color: #f59e0b;
+}
+.counter-card-unit {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-sub);
 }
 .info-bar {
   display: grid;
@@ -1491,8 +1518,13 @@ body {
 }
 @media (max-width: 640px) {
   .info-picker-group:not(.info-picker-cycle),
-  .timer-box-wrapper {
+  .timer-box-wrapper,
+  .info-picker-cycle,
+  .counter-card {
     grid-column: 1 / -1;
+  }
+  .counter-card {
+    justify-self: stretch;
   }
 }
 
