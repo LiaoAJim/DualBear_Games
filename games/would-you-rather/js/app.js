@@ -54,6 +54,9 @@ class WouldYouRatherGame {
     // DOM 元素快取
     this.dom = {
       badgeCategory: document.getElementById('badgeCategory'),
+      selectQuickCategory: document.getElementById('selectQuickCategory'),
+      selectQuickTimer: document.getElementById('selectQuickTimer'),
+      selectQuickCycle: document.getElementById('selectQuickCycle'),
       counterText: document.getElementById('counterText'),
       timerBox: document.getElementById('timerBox'),
       timerValue: document.getElementById('timerValue'),
@@ -80,7 +83,6 @@ class WouldYouRatherGame {
       btnCloseHelp: document.getElementById('btnCloseHelp'),
 
       // 分類彈窗
-      btnFilter: document.getElementById('btnFilter'),
       modalFilter: document.getElementById('modalFilter'),
       filterModalBody: document.getElementById('filterModalBody'),
       btnCloseModal: document.getElementById('btnCloseModal'),
@@ -90,20 +92,16 @@ class WouldYouRatherGame {
       modalManage: document.getElementById('modalManage'),
       btnCloseManage: document.getElementById('btnCloseManage'),
       btnCloseManageX: document.getElementById('btnCloseManageX'),
-      tabBtnTimer: document.getElementById('tabBtnTimer'),
       tabBtnList: document.getElementById('tabBtnList'),
-      tabBtnAdd: document.getElementById('tabBtnAdd'),
-      tabBtnBackup: document.getElementById('tabBtnBackup'),
       tabBtnMode: document.getElementById('tabBtnMode'),
-      panelTimer: document.getElementById('panelTimer'),
       panelList: document.getElementById('panelList'),
-      panelAdd: document.getElementById('panelAdd'),
-      panelBackup: document.getElementById('panelBackup'),
       panelMode: document.getElementById('panelMode'),
+      btnWyrToggleAdd: document.getElementById('btnWyrToggleAdd'),
+      btnWyrToggleIO: document.getElementById('btnWyrToggleIO'),
+      wyrPanelAdd: document.getElementById('wyrPanelAdd'),
+      wyrPanelIO: document.getElementById('wyrPanelIO'),
       timerPresets: document.querySelectorAll('#timerPresets .preset-btn'),
       timerCyclePresets: document.querySelectorAll('#timerCyclePresets .cycle-preset-btn'),
-      cycleHintText: document.getElementById('cycleHintText'),
-      suggestionContent: document.getElementById('suggestionContent'),
       btnExportTxt: document.getElementById('btnExportTxt'),
       inputFileImport: document.getElementById('inputFileImport'),
       btnTriggerFile: document.getElementById('btnTriggerFile'),
@@ -242,6 +240,35 @@ class WouldYouRatherGame {
       }
     });
 
+    // 頂部快速分類與秒數下拉選單
+    this.populateQuickCategorySelect();
+    if (this.dom.selectQuickCategory) {
+      this.dom.selectQuickCategory.addEventListener('change', (e) => {
+        sound.playTap();
+        this.currentCategory = e.target.value;
+        try { localStorage.setItem(STORAGE_KEY_CATEGORY, this.currentCategory); } catch (err) {}
+        this.rebuildQuestionPool();
+        this.currentIndex = 0;
+        this.renderQuestion();
+      });
+    }
+    if (this.dom.selectQuickTimer) {
+      this.dom.selectQuickTimer.value = String(this.defaultTimerDuration);
+      this.dom.selectQuickTimer.addEventListener('change', (e) => {
+        sound.playTap();
+        this.defaultTimerDuration = parseInt(e.target.value, 10) || 15;
+        try { localStorage.setItem(STORAGE_KEY_TIMER_SEC, String(this.defaultTimerDuration)); } catch (err) {}
+        this.dom.timerValue.textContent = `${this.defaultTimerDuration}s`;
+      });
+    }
+    if (this.dom.selectQuickCycle) {
+      this.dom.selectQuickCycle.value = String(this.cycleCountSetting);
+      this.dom.selectQuickCycle.addEventListener('change', (e) => {
+        sound.playTap();
+        this.setCycleCount(e.target.value);
+      });
+    }
+
     // 點擊計時器或齒輪開啟整合設定面板
     if (this.dom.timerBox) {
       this.dom.timerBox.addEventListener('click', () => {
@@ -253,14 +280,16 @@ class WouldYouRatherGame {
     if (this.dom.btnSettings) {
       this.dom.btnSettings.addEventListener('click', () => {
         sound.playTap();
-        this.openSettings('timer');
+        this.openSettings('mode');
       });
     }
 
     const closeManageHandler = () => {
       sound.playTap();
       this.dom.modalManage.classList.remove('modal-active');
+      this.populateQuickCategorySelect();
       this.rebuildQuestionPool();
+      this.currentIndex = 0;
       this.renderQuestion();
     };
 
@@ -354,34 +383,28 @@ class WouldYouRatherGame {
     }
 
     // 分類篩選彈窗
-    this.dom.btnFilter.addEventListener('click', () => {
-      sound.playTap();
-      this.renderFilterModal();
-      this.dom.modalFilter.classList.add('modal-active');
-    });
-    this.dom.btnCloseModal.addEventListener('click', () => {
-      this.dom.modalFilter.classList.remove('modal-active');
-    });
+    if (this.dom.btnCloseModal) {
+      this.dom.btnCloseModal.addEventListener('click', () => {
+        this.dom.modalFilter.classList.remove('modal-active');
+      });
+    }
     this.dom.modalFilter.addEventListener('click', (e) => {
       if (e.target === this.dom.modalFilter) {
         this.dom.modalFilter.classList.remove('modal-active');
       }
     });
 
-    // 鍵盤快捷鍵 (聚會現場多按一次代表多一人投票 A 或 B)
+    // 鍵盤快捷鍵 (聚會現場多按一次代表多一人投票 A 或 B，支援中文輸入法下物理按鍵偵測)
     window.addEventListener('keydown', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-      if (e.key === 'a' || e.key === 'A') {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
+      if (e.code === 'KeyA' || e.key === 'a' || e.key === 'A') {
         this.addTally('A');
-      }
-      if (e.key === 'b' || e.key === 'B') {
+      } else if (e.code === 'KeyB' || e.key === 'b' || e.key === 'B') {
         this.addTally('B');
-      }
-      if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
+      } else if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowRight') {
         e.preventDefault();
         this.nextQuestion();
-      }
-      if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
+      } else if (e.key === 'ArrowLeft' || e.key === 'Backspace') {
         e.preventDefault();
         this.prevQuestion();
       }
@@ -394,21 +417,43 @@ class WouldYouRatherGame {
   initManagePanels() {
     // 子分頁切換
     const switchTab = (activeBtn, activePanel) => {
-      [this.dom.tabBtnTimer, this.dom.tabBtnList, this.dom.tabBtnAdd, this.dom.tabBtnBackup, this.dom.tabBtnMode].forEach(b => {
+      [this.dom.tabBtnList, this.dom.tabBtnMode].forEach(b => {
         if (b) b.classList.remove('active');
       });
-      [this.dom.panelTimer, this.dom.panelList, this.dom.panelAdd, this.dom.panelBackup, this.dom.panelMode].forEach(p => {
+      [this.dom.panelList, this.dom.panelMode].forEach(p => {
         if (p) p.classList.remove('active');
       });
       if (activeBtn) activeBtn.classList.add('active');
       if (activePanel) activePanel.classList.add('active');
     };
 
-    if (this.dom.tabBtnTimer) this.dom.tabBtnTimer.addEventListener('click', () => switchTab(this.dom.tabBtnTimer, this.dom.panelTimer));
     if (this.dom.tabBtnList) this.dom.tabBtnList.addEventListener('click', () => switchTab(this.dom.tabBtnList, this.dom.panelList));
-    if (this.dom.tabBtnAdd) this.dom.tabBtnAdd.addEventListener('click', () => switchTab(this.dom.tabBtnAdd, this.dom.panelAdd));
-    if (this.dom.tabBtnBackup) this.dom.tabBtnBackup.addEventListener('click', () => switchTab(this.dom.tabBtnBackup, this.dom.panelBackup));
     if (this.dom.tabBtnMode) this.dom.tabBtnMode.addEventListener('click', () => switchTab(this.dom.tabBtnMode, this.dom.panelMode));
+
+    if (this.dom.btnWyrToggleAdd && this.dom.wyrPanelAdd) {
+      this.dom.btnWyrToggleAdd.addEventListener('click', () => {
+        sound.playTap();
+        const opening = this.dom.wyrPanelAdd.classList.contains('is-hidden');
+        this.dom.wyrPanelAdd.classList.toggle('is-hidden', !opening);
+        this.dom.btnWyrToggleAdd.classList.toggle('is-active', opening);
+        if (opening && this.dom.wyrPanelIO) {
+          this.dom.wyrPanelIO.classList.add('is-hidden');
+          if (this.dom.btnWyrToggleIO) this.dom.btnWyrToggleIO.classList.remove('is-active');
+        }
+      });
+    }
+    if (this.dom.btnWyrToggleIO && this.dom.wyrPanelIO) {
+      this.dom.btnWyrToggleIO.addEventListener('click', () => {
+        sound.playTap();
+        const opening = this.dom.wyrPanelIO.classList.contains('is-hidden');
+        this.dom.wyrPanelIO.classList.toggle('is-hidden', !opening);
+        this.dom.btnWyrToggleIO.classList.toggle('is-active', opening);
+        if (opening && this.dom.wyrPanelAdd) {
+          this.dom.wyrPanelAdd.classList.add('is-hidden');
+          if (this.dom.btnWyrToggleAdd) this.dom.btnWyrToggleAdd.classList.remove('is-active');
+        }
+      });
+    }
 
     // 匯出 TXT 檔案
     if (this.dom.btnExportTxt) {
@@ -672,30 +717,27 @@ class WouldYouRatherGame {
     return hash;
   }
 
-  openSettings(targetTab = 'timer') {
+  openSettings(targetTab = 'mode') {
     this.dom.modalManage.classList.add('modal-active');
     this.updateCatOptions();
     this.renderManageList();
     this.updateModeStatusUI();
-    this.updateSuggestionUI(this.defaultTimerDuration);
-    this.setCycleCount(this.cycleCountSetting);
 
-    // 依呼叫來源自動切換到目標分頁 (預設跳到倒數設定，或點擊其他時跳到列表)
     const switchTab = (activeBtn, activePanel) => {
-      [this.dom.tabBtnTimer, this.dom.tabBtnList, this.dom.tabBtnAdd, this.dom.tabBtnBackup, this.dom.tabBtnMode].forEach(b => {
+      [this.dom.tabBtnList, this.dom.tabBtnMode].forEach(b => {
         if (b) b.classList.remove('active');
       });
-      [this.dom.panelTimer, this.dom.panelList, this.dom.panelAdd, this.dom.panelBackup, this.dom.panelMode].forEach(p => {
+      [this.dom.panelList, this.dom.panelMode].forEach(p => {
         if (p) p.classList.remove('active');
       });
       if (activeBtn) activeBtn.classList.add('active');
       if (activePanel) activePanel.classList.add('active');
     };
 
-    if (targetTab === 'timer') {
-      switchTab(this.dom.tabBtnTimer, this.dom.panelTimer);
-    } else {
+    if (targetTab === 'list') {
       switchTab(this.dom.tabBtnList, this.dom.panelList);
+    } else {
+      switchTab(this.dom.tabBtnMode, this.dom.panelMode);
     }
   }
 
@@ -928,11 +970,9 @@ class WouldYouRatherGame {
       return;
     }
 
-    // 若為隨機模式，則洗牌
+    // 若為隨機模式，則洗牌；循序模式則保留題庫總覽順序
     if (this.playMode === 'random') {
       this.shuffle(pool);
-    } else if (this.playMode === 'sequential') {
-      pool.sort((a, b) => a.id - b.id);
     }
 
     this.activeQuestionPool = pool;
@@ -971,7 +1011,7 @@ class WouldYouRatherGame {
 
     const currentQ = this.activeQuestionPool[this.currentIndex];
     this.dom.badgeCategory.textContent = currentQ.categoryName || "極限二選一";
-    this.dom.counterText.textContent = `第 ${this.currentIndex + 1} / ${this.activeQuestionPool.length} 題`;
+    this.dom.counterText.textContent = `第 ${this.currentIndex + 1} 題`;
     this.dom.contentA.textContent = currentQ.optionA;
     this.dom.contentB.textContent = currentQ.optionB;
     this.updateCycleBadgeUI();
@@ -1138,25 +1178,20 @@ class WouldYouRatherGame {
 
   updateCycleBadgeUI() {
     if (!this.dom.cycleStatusBadge) return;
-    
-    // 若設定為單題 (1題)，則隱藏連播徽章
-    if (this.cycleCountSetting === '1') {
+
+    if (!this.isTimerRunning || this.cycleCountSetting === '1') {
       this.dom.cycleStatusBadge.classList.add('badge-hidden');
+      if (this.dom.selectQuickCycle) this.dom.selectQuickCycle.classList.remove('is-hidden');
       return;
     }
 
-    const targetLimit = this.cycleCountSetting === 'all' 
-      ? this.activeQuestionPool.length 
+    const targetLimit = this.cycleCountSetting === 'all'
+      ? this.activeQuestionPool.length
       : parseInt(this.cycleCountSetting, 10);
-    
-    // 如果尚未啟動倒數，常態顯示「🔄 連播 X 題」；如果正在倒數，則顯示「🔄 連播剩 Y 題」
-    if (!this.isTimerRunning) {
-      const displayTotal = this.cycleCountSetting === 'all' ? `${targetLimit} (全)` : targetLimit;
-      this.dom.cycleStatusBadge.innerHTML = `<span>🔄 連播 ${displayTotal} 題</span>`;
-    } else {
-      const remaining = Math.max(0, targetLimit - this.cyclePlayedCount);
-      this.dom.cycleStatusBadge.innerHTML = `<span>🔄 連播剩 ${remaining} 題</span>`;
-    }
+    const remaining = Math.max(0, targetLimit - this.cyclePlayedCount);
+
+    if (this.dom.selectQuickCycle) this.dom.selectQuickCycle.classList.add('is-hidden');
+    this.dom.cycleStatusBadge.innerHTML = `<span>剩 ${remaining} 題</span>`;
     this.dom.cycleStatusBadge.classList.remove('badge-hidden');
   }
 
@@ -1165,6 +1200,8 @@ class WouldYouRatherGame {
     this.timerSeconds = seconds;
     this.isTimerRunning = true;
     this.dom.timerValue.textContent = `${this.timerSeconds}s`;
+    if (this.dom.selectQuickTimer) this.dom.selectQuickTimer.classList.add('is-hidden');
+    this.dom.timerBox.classList.remove('is-hidden');
     this.dom.timerBox.classList.remove('timer-urgent');
     this.dom.btnToggleTimer.textContent = '⏹️ 停止倒數';
     this.updateCycleBadgeUI();
@@ -1213,9 +1250,29 @@ class WouldYouRatherGame {
     }
     this.isTimerRunning = false;
     this.dom.timerBox.classList.remove('timer-urgent');
+    this.dom.timerBox.classList.add('is-hidden');
+    if (this.dom.selectQuickTimer) this.dom.selectQuickTimer.classList.remove('is-hidden');
     this.dom.timerValue.textContent = `${this.defaultTimerDuration}s`;
     this.dom.btnToggleTimer.textContent = '⏱️ 限時倒數';
     this.updateCycleBadgeUI();
+  }
+
+  populateQuickCategorySelect() {
+    if (!this.dom.selectQuickCategory) return;
+    const catMap = new Map();
+    const countMap = new Map();
+    this.questions.forEach(q => {
+      if (!q.category) return;
+      if (!catMap.has(q.category)) catMap.set(q.category, q.categoryName || q.category);
+      countMap.set(q.category, (countMap.get(q.category) || 0) + 1);
+    });
+    let html = `<option value="all">🌐 全部分類 (${this.questions.length} 題)</option>`;
+    catMap.forEach((label, cat) => {
+      const cnt = countMap.get(cat) || 0;
+      html += `<option value="${cat}">${label} (${cnt} 題)</option>`;
+    });
+    this.dom.selectQuickCategory.innerHTML = html;
+    this.dom.selectQuickCategory.value = catMap.has(this.currentCategory) ? this.currentCategory : 'all';
   }
 }
 

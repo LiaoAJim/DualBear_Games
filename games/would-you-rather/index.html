@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>極限二選一 (Would You Rather) - 聚會破冰熱身</title>
   <meta name="description" content="聚會破冰首選！荒謬、靈魂考驗、社交兩難二選一，全場表態引爆話題！">
-  <link rel="stylesheet" href="css/style.css?v=2.8.3">
+  <link rel="stylesheet" href="css/style.css?v=2.9.1">
 </head>
 <body>
   <!-- 頂部導航列 -->
@@ -16,10 +16,9 @@
     </a>
     <h1 class="nav-title">⚖️ 極限二選一</h1>
     <div class="nav-actions">
-      <button class="btn-icon" id="btnHelp" aria-label="遊戲說明" title="遊戲玩法">❓</button>
-      <button class="btn-icon" id="btnFilter" aria-label="篩選分類" title="分類篩選">🏷️</button>
-      <button class="btn-icon" id="btnSound" aria-label="開關聲音" title="音效開關">🔊</button>
-      <button class="btn-icon" id="btnSettings" aria-label="遊戲設定與題庫管理" title="遊戲設定與管理 (倒數/題庫/匯出入/模式)">⚙️</button>
+      <button class="btn-icon-nav" id="btnSound" aria-label="開關聲音" title="音效開關">🔊</button>
+      <button class="btn-icon-nav" id="btnSettings" aria-label="遊戲設定與題庫管理" title="遊戲設定與管理 (倒數/題庫/匯出入/模式)"><span>⚙️</span> <span class="nav-text">題庫</span></button>
+      <button class="btn-icon-nav" id="btnHelp" aria-label="遊戲說明" title="遊戲玩法與主持人引導"><span>📖</span> <span class="nav-text">規則</span></button>
     </div>
   </header>
 
@@ -27,17 +26,39 @@
   <main class="game-container">
     <!-- 頂部資訊欄 -->
     <section class="info-bar">
-      <div class="category-badge" id="badgeCategory">輕鬆搞笑</div>
+      <span class="is-hidden" id="badgeCategory">輕鬆搞笑</span>
+      <div class="info-picker-group">
+        <label for="selectQuickCategory" class="info-picker-label">🎯 分類：</label>
+        <select class="info-select info-select-cat" id="selectQuickCategory" aria-label="選擇題庫分類" title="選擇題庫分類">
+          <option value="ALL">🌐 全部分類</option>
+        </select>
+      </div>
       <div class="timer-box-wrapper">
-        <div class="timer-box" id="timerBox" title="點擊設定倒數秒數與連播題數">
-          <span>⏱️</span>
+        <label for="selectQuickTimer" class="info-picker-label">⏱️ 秒數：</label>
+        <select class="info-select info-select-time" id="selectQuickTimer" aria-label="選擇倒數秒數" title="選擇倒數秒數">
+          <option value="5">5秒 (2~4人・極限秒選)</option>
+          <option value="10">10秒 (3~6人・快節奏)</option>
+          <option value="15" selected>15秒 (4~10人・黃金標準)</option>
+          <option value="30">30秒 (8~20人・深度辯論)</option>
+        </select>
+        <div class="timer-box is-hidden" id="timerBox" title="倒數計時中">
           <span id="timerValue">15s</span>
         </div>
+      </div>
+      <div class="info-picker-group info-picker-cycle">
+        <label for="selectQuickCycle" class="info-picker-label">🔄 連播：</label>
+        <select class="info-select" id="selectQuickCycle" aria-label="選擇連續播放題數" title="選擇連續播放題數">
+          <option value="1" selected>1題 (單題)</option>
+          <option value="3">連續 3 題</option>
+          <option value="5">連續 5 題</option>
+          <option value="10">連續 10 題</option>
+          <option value="all">全部題目</option>
+        </select>
         <div class="cycle-status-badge badge-hidden" id="cycleStatusBadge" title="連續播放進度">
-          <span>🔄 剩 3 題</span>
+          <span>剩 3 題</span>
         </div>
       </div>
-      <div class="counter-text" id="counterText">第 1 / 18 題</div>
+      <div class="counter-text" id="counterText">第 1 題</div>
     </section>
 
     <!-- 題目對決戰場 -->
@@ -80,7 +101,7 @@
     <!-- 底部操作控制列 -->
     <footer class="bottom-controls">
       <button class="btn-control" id="btnToggleTimer">⏱️ 限時倒數</button>
-      <button class="btn-control btn-reset-vote" id="btnResetVote" title="清空本題票數重新投票">🔄 重投本題</button>
+      <button class="btn-control btn-reset-vote" id="btnResetVote" title="清空本題票數重新投票">🔄 重新投票</button>
       <button class="btn-control btn-nav-prev" id="btnPrev" title="切換回上一題 (Backspace / Left Arrow)">⬅️ 上一題</button>
       <button class="btn-control btn-primary" id="btnNext" title="換下一題 (Space / Enter / Right Arrow)">下一題 ➡️</button>
     </footer>
@@ -194,61 +215,14 @@
         <button class="btn-icon" id="btnCloseManageX">✕</button>
       </div>
 
-      <!-- 上方五大導航分頁 (標籤獨立固定在 header 下方，不隨內容滾動) -->
+      <!-- 上方雙導航分頁 -->
       <nav class="manage-subtabs" aria-label="設定分頁導航">
-        <button class="subtab-btn active" id="tabBtnTimer">⏱️ 倒數與人數</button>
-        <button class="subtab-btn" id="tabBtnMode">🎲 出題模式</button>
+        <button class="subtab-btn active" id="tabBtnMode">🎲 出題模式</button>
         <button class="subtab-btn" id="tabBtnList">📋 題庫總覽與勾選</button>
-        <button class="subtab-btn" id="tabBtnAdd">➕ 新增題目 / 分類</button>
-        <button class="subtab-btn" id="tabBtnBackup">💾 匯出 / 匯入 (TXT)</button>
       </nav>
 
       <div class="modal-body">
-        <!-- 分頁 0: 倒數秒數與建議人數設定 (原齒輪內容) -->
-        <section class="manage-panel active" id="panelTimer">
-          <div class="settings-group">
-            <label class="settings-label">⏱️ 選擇每題倒數秒數：</label>
-            <div class="timer-presets" id="timerPresets">
-              <button class="preset-btn" data-sec="5">5秒 (極限秒選)</button>
-              <button class="preset-btn" data-sec="10">10秒 (快節奏)</button>
-              <button class="preset-btn active" data-sec="15">15秒 (黃金標準)</button>
-              <button class="preset-btn" data-sec="30">30秒 (深度辯論)</button>
-            </div>
-          </div>
-
-          <div class="settings-group">
-            <label class="settings-label">🔄 連續播放題數（自動換題與倒數）：</label>
-            <div class="timer-cycle-presets" id="timerCyclePresets">
-              <button class="cycle-preset-btn active" data-count="1">1題 (停留在該題)</button>
-              <button class="cycle-preset-btn" data-count="3">連續 3 題</button>
-              <button class="cycle-preset-btn" data-count="5">連續 5 題</button>
-              <button class="cycle-preset-btn" data-count="10">連續 10 題</button>
-              <button class="cycle-preset-btn" data-count="all">全部題目</button>
-            </div>
-            <div class="cycle-hint-text" id="cycleHintText">
-              💡 當前設定：<strong>單題模式</strong>（倒數歸 0 即停留在本題，等待主持人手動切題）。
-            </div>
-          </div>
-
-          <div class="help-box settings-suggestion-box">
-            <div class="help-step-title suggestion-title">👥 當前模式建議人數與節奏：</div>
-            <div class="suggestion-content" id="suggestionContent">
-              <strong>🌟 建議人數：4 ~ 10 人</strong><br>
-              • <strong>節奏</strong>：最受歡迎的標準派對節奏，有足夠時間讓全場舉手表態，又不拖泥帶水！<br>
-              • <strong>主持技巧</strong>：倒數結束前 5 秒會響起心跳警報音，催促最後猶豫的人下決定！
-            </div>
-          </div>
-
-          <div class="shortcut-tip">
-            💡 <strong>秒數與人數對應指南</strong>：
-            <br>• <strong>5秒 (2~4人親密死黨)</strong>：不給任何思考時間，逼出最本能的真實反應！
-            <br>• <strong>10秒 (3~6人小聚會)</strong>：一人讀題，全場立刻站隊，氣氛緊張刺激！
-            <br>• <strong>15秒 (4~10人標準聚會)</strong>：黃金節奏，全場舉手兼統計票數最剛好！
-            <br>• <strong>30秒 (8~20人大型破冰/分組)</strong>：兩邊陣營各自推派代表拉票辯論！
-          </div>
-        </section>
-
-        <!-- 分頁 1: 題庫列表與預覽、勾選、編輯、刪除 -->
+        <!-- 分頁 1: 題庫列表與預覽、勾選、編輯、刪除 (含可收合新增與匯出入) -->
         <section class="manage-panel" id="panelList">
           <div class="panel-toolbar">
             <div class="toolbar-left">
@@ -258,9 +232,69 @@
               <span class="count-badge" id="listCountBadge">共 250 題</span>
             </div>
             <div class="toolbar-right">
-              <button class="btn-action-sm" id="btnSelectAll">全選<br>當前</button>
-              <button class="btn-action-sm" id="btnClearSelection">清空<br>勾選</button>
-              <button class="btn-action-sm btn-danger-sm" id="btnResetDefault" title="恢復官方預設 250 題">🔄 重設<br>原廠</button>
+              <button class="btn-action-sm" id="btnSelectAll">全選當前</button>
+              <button class="btn-action-sm" id="btnClearSelection">清空勾選</button>
+              <button class="btn-action-sm btn-danger-sm" id="btnResetDefault" title="恢復官方預設 250 題">🔄 重設原廠</button>
+              <button class="btn-action-sm btn-toggle-tool" id="btnWyrToggleAdd" type="button">➕ 新增題目</button>
+              <button class="btn-action-sm btn-toggle-tool" id="btnWyrToggleIO" type="button">💾 匯出/匯入</button>
+            </div>
+          </div>
+
+          <!-- 可收合：新增題目與自訂分類 -->
+          <div class="collapsible-tool-panel is-hidden" id="wyrPanelAdd">
+            <form id="formAddQuestion" class="manage-form">
+              <div class="form-row">
+                <label class="form-label">選擇或新增分類：</label>
+                <div class="cat-input-group">
+                  <select id="selectAddCat" class="manage-select">
+                    <option value="fun">輕鬆搞笑</option>
+                    <option value="deep">靈魂拷問</option>
+                    <option value="awkward">社交尷尬</option>
+                    <option value="work">職場人生</option>
+                    <option value="faith">信仰恩典 (聖經/基督教)</option>
+                    <option value="__new__">➕ 自訂新分類...</option>
+                  </select>
+                  <input type="text" id="inputNewCat" class="manage-input input-hidden" placeholder="輸入自訂分類名稱 (如: 愛情心動)" maxlength="15">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label">🔴 A 選項內容：</label>
+                <textarea id="inputOptionA" class="manage-textarea" rows="2" placeholder="例：一年內只能用吸管吃所有食物" required></textarea>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label">🔵 B 選項內容：</label>
+                <textarea id="inputOptionB" class="manage-textarea" rows="2" placeholder="例：一年內不管去哪裡，走三步都必須原地轉一圈" required></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-control btn-primary" id="btnSaveQuestion">💾 儲存並加入題庫</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 可收合：匯出與匯入題庫 (TXT 純文字) -->
+          <div class="collapsible-tool-panel is-hidden" id="wyrPanelIO">
+            <div class="backup-grid">
+              <div class="backup-card">
+                <div class="backup-title">📤 匯出題庫 (純文字 TXT 檔)</div>
+                <p class="backup-desc">將當前所有題目（包含官方 250 題與您自訂的所有題目、分類）匯出為直覺好讀的 <code>.txt</code> 記事本文檔，方便用任何編輯器查看與修改！</p>
+                <button class="btn-control btn-primary" id="btnExportTxt">📥 下載題庫文字檔 (TXT)</button>
+              </div>
+
+              <div class="backup-card">
+                <div class="backup-title">📥 匯入題庫 (完全覆蓋)</div>
+                <p class="backup-desc">上傳 <code>.txt</code> 記事本題庫檔案（格式：<code>分類 | A選項 | B選項</code>，每行一題）。</p>
+                <div class="import-actions">
+                  <input type="file" id="inputFileImport" accept=".txt" class="file-input-hidden">
+                  <button class="btn-control" id="btnTriggerFile">📂 選擇 TXT 檔案</button>
+                </div>
+              </div>
+            </div>
+            <div class="shortcut-tip txt-format-tip">
+              📝 <strong>TXT 格式說明</strong>：一行一題，以直線符號 <code>|</code> 分隔。例如：
+              <br><code>輕鬆搞笑 | 一年內只能用吸管吃所有食物 | 走三步必須原地轉一圈</code>
             </div>
           </div>
 
@@ -269,66 +303,8 @@
           </div>
         </section>
 
-        <!-- 分頁 2: 新增題目與自訂分類 -->
-        <section class="manage-panel" id="panelAdd">
-          <form id="formAddQuestion" class="manage-form">
-            <div class="form-row">
-              <label class="form-label">選擇或新增分類：</label>
-              <div class="cat-input-group">
-                <select id="selectAddCat" class="manage-select">
-                  <option value="fun">輕鬆搞笑</option>
-                  <option value="deep">靈魂拷問</option>
-                  <option value="awkward">社交尷尬</option>
-                  <option value="work">職場人生</option>
-                  <option value="faith">信仰恩典 (聖經/基督教)</option>
-                  <option value="__new__">➕ 自訂新分類...</option>
-                </select>
-                <input type="text" id="inputNewCat" class="manage-input input-hidden" placeholder="輸入自訂分類名稱 (如: 愛情心動)" maxlength="15">
-              </div>
-            </div>
-
-            <div class="form-row">
-              <label class="form-label">🔴 A 選項內容：</label>
-              <textarea id="inputOptionA" class="manage-textarea" rows="2" placeholder="例：一年內只能用吸管吃所有食物" required></textarea>
-            </div>
-
-            <div class="form-row">
-              <label class="form-label">🔵 B 選項內容：</label>
-              <textarea id="inputOptionB" class="manage-textarea" rows="2" placeholder="例：一年內不管去哪裡，走三步都必須原地轉一圈" required></textarea>
-            </div>
-
-            <div class="form-actions">
-              <button type="submit" class="btn-control btn-primary" id="btnSaveQuestion">💾 儲存並加入題庫</button>
-            </div>
-          </form>
-        </section>
-
-        <!-- 分頁 3: 匯出與匯入題庫 (TXT 純文字) -->
-        <section class="manage-panel" id="panelBackup">
-          <div class="backup-grid">
-            <div class="backup-card">
-              <div class="backup-title">📤 匯出題庫 (純文字 TXT 檔)</div>
-              <p class="backup-desc">將當前所有題目（包含官方 250 題與您自訂的所有題目、分類）匯出為直覺好讀的 <code>.txt</code> 記事本文檔，方便用任何編輯器查看與修改！</p>
-              <button class="btn-control btn-primary" id="btnExportTxt">📥 下載題庫文字檔 (TXT)</button>
-            </div>
-
-            <div class="backup-card">
-              <div class="backup-title">📥 匯入題庫 (完全覆蓋)</div>
-              <p class="backup-desc">上傳 <code>.txt</code> 記事本題庫檔案（格式：<code>分類 | A選項 | B選項</code>，每行一題）。亦相容先前備份的 <code>.json</code>。</p>
-              <div class="import-actions">
-                <input type="file" id="inputFileImport" accept=".txt,.json" class="file-input-hidden">
-                <button class="btn-control" id="btnTriggerFile">📂 選擇 TXT / JSON 檔案</button>
-              </div>
-            </div>
-          </div>
-          <div class="shortcut-tip txt-format-tip">
-            📝 <strong>TXT 格式說明</strong>：一行一題，以直線符號 <code>|</code> 分隔。例如：
-            <br><code>輕鬆搞笑 | 一年內只能用吸管吃所有食物 | 走三步必須原地轉一圈</code>
-          </div>
-        </section>
-
-        <!-- 分頁 4: 出題模式設定 (題庫隨機 / 僅出勾選題目 / 循序出題) -->
-        <section class="manage-panel" id="panelMode">
+        <!-- 分頁 0: 出題模式 -->
+        <section class="manage-panel active" id="panelMode">
           <div class="mode-options-list">
             <label class="mode-card">
               <input type="radio" name="playMode" value="random" checked>
@@ -383,6 +359,6 @@
   </aside>
 
   <!-- 引入模組化腳本 -->
-  <script type="module" src="js/app.js?v=2.8.3"></script>
+  <script type="module" src="js/app.js?v=2.9.1"></script>
 </body>
 </html>
