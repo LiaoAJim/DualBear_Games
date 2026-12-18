@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>誰是臥底 (Undercover) - 經典心機破冰遊戲</title>
   <meta name="description" content="聚會派對必玩！平民、臥底與白板的心機推理演技大考驗，一台手機輪流傳看即可開玩！">
-  <link rel="stylesheet" href="css/style.css?v=1.3.8">
+  <link rel="stylesheet" href="css/style.css?v=1.3.9">
 </head>
 <body>
   <!-- 頂部導航列 -->
@@ -131,14 +131,12 @@
 
     <!-- 階段 3：發言與投票淘汰 (Play / Vote Stage) -->
     <section class="stage-section" id="stagePlay">
-      <!-- 頂部局數、題庫模式與存活狀態 -->
+      <!-- 頂部題庫模式與主持人視角 -->
       <div class="flow-status-bar">
         <div class="status-bar-left">
-          <span class="round-info" id="roundInfo">第 1 輪發言</span>
           <span class="play-category-badge" id="playCategoryBadge">🏷️ 題庫：全部詞條</span>
         </div>
         <div class="status-bar-right">
-          <span class="alive-counter" id="aliveCounter">存活：5 / 5 人</span>
           <button class="btn-god-view" id="btnToggleGodView" aria-label="主持人上帝視角" title="切換主持人上帝視角（查看全員身分與詞條）">
             <span class="god-icon">👁️</span>
             <span class="god-text">主持人視角</span>
@@ -178,7 +176,11 @@
         <!-- 由 app.js 動態渲染卡片 -->
       </div>
 
-      <div class="bottom-actions">
+      <div class="bottom-actions play-bottom-actions">
+        <div class="round-status-row">
+          <span class="round-info" id="roundInfo">第 1 輪發言</span>
+          <span class="alive-counter" id="aliveCounter">存活：5 / 5 人</span>
+        </div>
         <button class="btn-sub" id="btnNextRound">
           <span>🔄</span> 進入下一輪
         </button>
@@ -538,7 +540,7 @@
   </aside>
 
   <!-- 引入模組化腳本 -->
-  <script type="module" src="js/app.js?v=1.3.8"></script>
+  <script type="module" src="js/app.js?v=1.4.0"></script>
 </body>
 </html>
 
