@@ -36,8 +36,8 @@
   <main class="app-container">
     <!-- 狀態資訊列：紅藍隊伍即時積分、指定出題分類、倒數計時設定 -->
     <section class="status-bar-card" aria-label="遊戲狀態">
-      <!-- 頂行：隊伍分數與計時器 (3 區等寬方塊排一排) -->
-      <div class="status-row-top status-row-grid3">
+      <!-- 頂行：隊伍分數 (紅隊、藍隊 2 區對稱) -->
+      <div class="status-row-top status-row-grid2">
         <!-- 區塊 1: 紅隊 -->
         <div class="team-pill team-red active status-card-square" id="pillTeamRed" title="點擊切換為紅隊回合">
           <div class="status-card-header">
@@ -61,26 +61,29 @@
             <span class="status-card-unit">分</span>
           </div>
         </div>
-
-        <!-- 區塊 3: 倒數計時器 -->
-        <button class="timer-box btn-timer-setting status-card-square" id="btnTimerBox" title="點擊修改回合秒數 (例如 30s/60s/90s 或自訂)">
-          <div class="status-card-header">
-            <span>⏱️ 倒數</span>
-            <span class="timer-gear-icon">⚙️</span>
-          </div>
-          <div class="status-card-value">
-            <span class="timer-num" id="timerDisplay">60</span>
-            <span class="status-card-unit">秒</span>
-          </div>
-        </button>
       </div>
 
-      <!-- 底行：主畫面出題分類切換 -->
-      <div class="play-category-picker-box">
-        <label for="selectPlayCategory" class="play-picker-label">🎯 出題分類：</label>
-        <select class="form-select play-category-select" id="selectPlayCategory" title="選擇出題分類">
-          <option value="ALL">🌐 全部分類 (全 180 題隨機)</option>
-        </select>
+      <!-- 底行：分類與秒數下拉選單 (參考極限二選一) -->
+      <div class="play-pickers-row">
+        <div class="play-category-picker-box">
+          <label for="selectPlayCategory" class="play-picker-label">🎯 分類：</label>
+          <select class="form-select play-category-select" id="selectPlayCategory" title="選擇出題分類">
+            <option value="ALL">🌐 全部分類 (全 300 題隨機)</option>
+          </select>
+        </div>
+        <div class="play-category-picker-box">
+          <label for="selectPlayTimer" class="play-picker-label">⏱️ 秒數：</label>
+          <select class="form-select play-category-select" id="selectPlayTimer" title="選擇每回合倒數秒數">
+            <option value="30">30秒 (極速挑戰)</option>
+            <option value="45">45秒 (緊張刺激)</option>
+            <option value="60" selected>60秒 (黃金標準)</option>
+            <option value="90">90秒 (適合新手/畫圖)</option>
+            <option value="120">120秒 (悠閒放鬆)</option>
+          </select>
+          <button class="timer-live-pill" id="btnTimerBox" title="點擊自訂秒數">
+            <span class="timer-num" id="timerDisplay">60</span><span>秒</span>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -237,10 +240,8 @@
       <div class="modal-body">
         <!-- 分頁標籤 -->
         <div class="bank-tabs" role="tablist">
-          <button class="bank-tab-btn active" data-tab="tabMode" role="tab">🎲 出題模式</button>
-          <button class="bank-tab-btn" data-tab="tabList" role="tab">📋 題庫總覽 (<span id="bankCount">0</span>)</button>
-          <button class="bank-tab-btn" data-tab="tabAdd" role="tab">➕ 新增題目</button>
-          <button class="bank-tab-btn" data-tab="tabIO" role="tab">💾 匯出/匯入</button>
+          <button class="bank-tab-btn active" data-tab="tabMode" role="tab">🎲 模式</button>
+          <button class="bank-tab-btn" data-tab="tabList" role="tab">📋 題庫</button>
         </div>
 
         <!-- 分頁 1: 出題模式 -->
@@ -256,6 +257,7 @@
           <div class="form-group">
             <label class="form-label">預設每回合倒數秒數：</label>
             <select class="form-select" id="selectDefaultTimer">
+              <option value="30">30 秒（極速挑戰）</option>
               <option value="45">45 秒（緊張刺激）</option>
               <option value="60" selected>60 秒（黃金標準）</option>
               <option value="90">90 秒（適合新手/畫圖）</option>
@@ -271,6 +273,36 @@
               <button class="btn-icon-nav" id="btnCheckAll">✅ 全選</button>
               <button class="btn-icon-nav" id="btnUncheckAll">❌ 全部取消</button>
               <button class="btn-icon-nav" id="btnResetDefault">🔄 重設原廠</button>
+              <button class="btn-icon-nav" id="btnToggleAdd">➕ 新增</button>
+              <button class="btn-icon-nav" id="btnToggleIO">💾 匯出/匯入</button>
+            </div>
+            <!-- 新增題目面板 (點擊 ➕ 新增 展開) -->
+            <div class="bank-tab-pane" id="tabAdd">
+              <div class="form-group">
+                <label class="form-label">題目分類：</label>
+                <input type="text" class="form-input" id="inputNewCategory" placeholder="例如：團契人物、公司內梗、動物世界" value="自訂題目">
+              </div>
+              <div class="form-group">
+                <label class="form-label">題目詞條 (Word)：</label>
+                <input type="text" class="form-input" id="inputNewWord" placeholder="例如：摩西分紅海、企鵝跌倒">
+              </div>
+              <div class="form-group">
+                <label class="form-label">演繹提示 (Hint)：</label>
+                <input type="text" class="form-input" id="inputNewHint" placeholder="例如：高舉手杖水向兩邊分開">
+              </div>
+              <button class="btn-primary-block" id="btnSaveNewQuestion">💾 儲存並加入題庫</button>
+            </div>
+            <!-- TXT 匯出 / 匯入面板 (點擊 💾 匯出/匯入 展開) -->
+            <div class="bank-tab-pane" id="tabIO">
+              <div class="form-group">
+                <label class="form-label">TXT 批次匯入（格式：分類 | 題目 | 提示）：</label>
+                <textarea class="form-textarea" id="textareaImport" rows="5" placeholder="動物世界 | 變色龍 | 會隱形改變顏色&#10;日常動作 | 踩到狗屎 | 單腳跳"></textarea>
+                <button class="btn-primary-block" id="btnExecuteImport">📥 匯入至題庫</button>
+              </div>
+              <div class="divider-line"></div>
+              <div class="form-group">
+                <button class="btn-icon-nav" id="btnDownloadTxt">📤 匯出題庫為 TXT 文字檔</button>
+              </div>
             </div>
             <!-- 分類篩選下拉選單 -->
             <div class="category-filter-box">
@@ -279,6 +311,7 @@
                 <option value="ALL">🌐 全部分類 (全部)</option>
               </select>
             </div>
+            <div class="bank-checked-count" id="bankCheckedCount">已勾選 0 題</div>
           </div>
           <div class="questions-table-wrap">
             <table class="q-table">
@@ -295,36 +328,6 @@
                 <!-- 由 JS 動態填入 -->
               </tbody>
             </table>
-          </div>
-        </div>
-
-        <!-- 分頁 3: 新增題目 -->
-        <div class="bank-tab-pane" id="tabAdd">
-          <div class="form-group">
-            <label class="form-label">題目分類：</label>
-            <input type="text" class="form-input" id="inputNewCategory" placeholder="例如：團契人物、公司內梗、動物世界" value="自訂題目">
-          </div>
-          <div class="form-group">
-            <label class="form-label">題目詞條 (Word)：</label>
-            <input type="text" class="form-input" id="inputNewWord" placeholder="例如：摩西分紅海、企鵝跌倒">
-          </div>
-          <div class="form-group">
-            <label class="form-label">演繹提示 (Hint)：</label>
-            <input type="text" class="form-input" id="inputNewHint" placeholder="例如：高舉手杖水向兩邊分開">
-          </div>
-          <button class="btn-primary-block" id="btnSaveNewQuestion">💾 儲存並加入題庫</button>
-        </div>
-
-        <!-- 分頁 4: TXT 匯出 / 匯入 -->
-        <div class="bank-tab-pane" id="tabIO">
-          <div class="form-group">
-            <label class="form-label">TXT 批次匯入（格式：分類 | 題目 | 提示）：</label>
-            <textarea class="form-textarea" id="textareaImport" rows="5" placeholder="動物世界 | 變色龍 | 會隱形改變顏色&#10;日常動作 | 踩到狗屎 | 單腳跳"></textarea>
-            <button class="btn-primary-block" id="btnExecuteImport">📥 匯入至題庫</button>
-          </div>
-          <div class="divider-line"></div>
-          <div class="form-group">
-            <button class="btn-icon-nav" id="btnDownloadTxt">📤 匯出題庫為 TXT 文字檔</button>
           </div>
         </div>
       </div>

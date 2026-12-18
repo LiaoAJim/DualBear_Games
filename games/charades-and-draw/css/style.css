@@ -106,6 +106,18 @@ body {
   transition: all 0.2s ease;
 }
 
+/* 主操作容器 (桌面版限制最大寬度並置中，避免寬螢幕過度拉伸) */
+.app-container {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 16px 20px 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 /* 狀態頂部列 (分兩行排版，徹底杜絕擠壓橫出) */
 .status-bar-card {
   background: var(--surface-card);
@@ -124,6 +136,45 @@ body {
   align-items: center;
   width: 100%;
   gap: 8px;
+}
+
+/* 頂行 2 區對稱排一排 (紅隊、藍隊) */
+.status-row-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+
+.play-pickers-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.timer-live-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(245, 158, 11, 0.15);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: #fbbf24;
+  font-weight: 800;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.timer-live-pill .timer-num {
+  font-size: 16px;
+}
+
+.timer-live-pill .timer-num.danger {
+  color: var(--danger);
 }
 
 /* 頂行 3 區成扁平長方形排一排 (紅隊、藍隊、計時器) */
@@ -152,7 +203,7 @@ body {
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1;
 }
@@ -161,12 +212,19 @@ body {
   display: flex;
   align-items: baseline;
   justify-content: center;
-  gap: 2px;
+  gap: 3px;
   width: 100%;
 }
 
+.team-score-num,
+.timer-num {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
 .status-card-unit {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--text-muted);
   font-weight: 600;
 }
@@ -457,17 +515,22 @@ body {
 
 .secret-word-box {
   background: rgba(0, 0, 0, 0.35);
-  border: 2px dashed rgba(255, 255, 255, 0.2);
-  border-radius: 16px;
-  padding: 24px 32px;
-  width: 90%;
-  max-width: 500px;
+  border: 2px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 18px;
+  padding: 36px 40px;
+  width: 92%;
+  max-width: 600px;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   position: relative;
   transition: all 0.3s ease;
 }
 
 .secret-word {
-  font-size: 44px;
+  font-size: 52px;
   font-weight: 900;
   letter-spacing: 2px;
   color: #ffffff;
@@ -1083,7 +1146,8 @@ body {
 }
 
 .col-check {
-  width: 44px;
+  width: 52px;
+  white-space: nowrap;
   text-align: center;
 }
 
@@ -1092,7 +1156,8 @@ body {
 }
 
 .col-op {
-  width: 48px;
+  width: 52px;
+  white-space: nowrap;
   text-align: center;
 }
 
@@ -1330,12 +1395,41 @@ body {
 
   /* 手機端題庫表格欄寬鎖定與壓縮，防止切單一分類時題目欄被擠扁 */
   .col-index-th { width: 28px; }
-  .col-check { width: 32px; }
+  .col-check { width: 34px; white-space: nowrap; }
   .col-category-th { width: 48px; }
-  .col-op { width: 38px; }
+  .col-op { width: 42px; white-space: nowrap; }
 
   .q-table th, .q-table td {
     padding: 6px 4px;
     font-size: 12px;
   }
+
+  .play-pickers-row {
+    grid-template-columns: 1fr;
+  }
+
+  .table-actions-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .category-and-index-bar {
+    flex-wrap: nowrap;
+    gap: 6px;
+  }
+
+  .word-category-badge,
+  .question-index-pill,
+  .passed-count-pill {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+}
+
+.bank-checked-count {
+  color: #60a5fa;
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 2px;
 }

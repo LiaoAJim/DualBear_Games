@@ -287,17 +287,47 @@ class CharadesApp {
       });
     });
 
+    // 工具列展開/收合「➕ 新增」與「💾 匯出/匯入」面板
+    const btnToggleAdd = document.getElementById('btnToggleAdd');
+    const btnToggleIO = document.getElementById('btnToggleIO');
+    const paneAdd = document.getElementById('tabAdd');
+    const paneIO = document.getElementById('tabIO');
+    if (btnToggleAdd && paneAdd) {
+      btnToggleAdd.addEventListener('click', () => {
+        const isOpen = paneAdd.classList.toggle('active');
+        if (isOpen && paneIO) paneIO.classList.remove('active');
+        this.sound.playTap();
+      });
+    }
+    if (btnToggleIO && paneIO) {
+      btnToggleIO.addEventListener('click', () => {
+        const isOpen = paneIO.classList.toggle('active');
+        if (isOpen && paneAdd) paneAdd.classList.remove('active');
+        this.sound.playTap();
+      });
+    }
+
     // 題庫出題模式切換
     this.selectPlayMode.value = this.bank.mode;
     this.selectPlayMode.addEventListener('change', (e) => {
       this.bank.setMode(e.target.value);
     });
 
-    // 預設倒數秒數設定
+    // 預設倒數秒數設定（與主畫面秒數下拉選單雙向同步）
+    const selectPlayTimer = document.getElementById('selectPlayTimer');
     this.selectDefaultTimer.addEventListener('change', (e) => {
       this.timerSeconds = parseInt(e.target.value, 10);
+      if (selectPlayTimer) selectPlayTimer.value = e.target.value;
       this.resetTimer();
     });
+    if (selectPlayTimer) {
+      selectPlayTimer.addEventListener('change', (e) => {
+        this.timerSeconds = parseInt(e.target.value, 10);
+        if (this.selectDefaultTimer) this.selectDefaultTimer.value = e.target.value;
+        this.resetTimer();
+        this.sound.playTap();
+      });
+    }
 
     // 題庫分類過濾
     this.selectedCategory = 'ALL';
@@ -568,7 +598,7 @@ class CharadesApp {
 
     // 同步更新主畫面出題分類下拉選單
     const prevPlayCat = this.playCategory || 'ALL';
-    let playHtml = `<option value="ALL">🌐 全部分類 (全 180 題隨機)</option>`;
+    let playHtml = `<option value="ALL">🌐 全部分類 (全 ${this.bank.questions.length} 題隨機)</option>`;
     categories.forEach(cat => {
       const count = this.bank.questions.filter(q => q.category === cat).length;
       playHtml += `<option value="${cat}">🎯 ${cat} (${count} 題)</option>`;
@@ -586,10 +616,20 @@ class CharadesApp {
     return this.bank.questions.filter(q => q.category === this.selectedCategory);
   }
 
+  updateCheckedCountUI() {
+    const bankCheckedCountEl = document.getElementById('bankCheckedCount');
+    if (!bankCheckedCountEl) return;
+    const checkedSet = new Set(this.bank.checkedIds);
+    const filteredQuestions = this.getFilteredQuestions();
+    const checkedInFilter = filteredQuestions.filter(q => checkedSet.has(q.id)).length;
+    bankCheckedCountEl.textContent = `已勾選 ${checkedInFilter} 題`;
+  }
+
   renderBankTable() {
     const checkedSet = new Set(this.bank.checkedIds);
     const filteredQuestions = this.getFilteredQuestions();
-    this.bankCount.textContent = this.bank.questions.length;
+    if (this.bankCount) this.bankCount.textContent = this.bank.questions.length;
+    this.updateCheckedCountUI();
 
     if (filteredQuestions.length === 0) {
       this.questionsTableBody.innerHTML = `
@@ -621,6 +661,7 @@ class CharadesApp {
       box.addEventListener('change', (e) => {
         const id = e.target.getAttribute('data-id');
         this.bank.toggleCheck(id);
+        this.updateCheckedCountUI();
       });
     });
 
