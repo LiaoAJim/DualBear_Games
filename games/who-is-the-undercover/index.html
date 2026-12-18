@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>誰是臥底 (Undercover) - 經典心機破冰遊戲</title>
   <meta name="description" content="聚會派對必玩！平民、臥底與白板的心機推理演技大考驗，一台手機輪流傳看即可開玩！">
-  <link rel="stylesheet" href="css/style.css?v=1.3.7">
+  <link rel="stylesheet" href="css/style.css?v=1.3.8">
 </head>
 <body>
   <!-- 頂部導航列 -->
@@ -16,9 +16,9 @@
     </button>
     <h1 class="nav-title">🕵️‍♂️ 誰是臥底</h1>
     <div class="nav-actions">
-      <button class="btn-icon" id="btnHelp" aria-label="遊戲規則" title="遊戲規則說明">❓</button>
-      <button class="btn-icon" id="btnSound" aria-label="開關聲音" title="音效開關">🔊</button>
-      <button class="btn-icon" id="btnManage" aria-label="題庫與設定" title="遊戲設定與題庫管理">⚙️</button>
+      <button class="btn-icon-nav" id="btnSound" aria-label="開關聲音" title="音效開關">🔊</button>
+      <button class="btn-icon-nav" id="btnManage" aria-label="題庫與設定" title="遊戲設定與題庫管理"><span>⚙️</span> <span class="nav-text">題庫</span></button>
+      <button class="btn-icon-nav" id="btnHelp" aria-label="遊戲規則" title="遊戲規則說明"><span>📖</span> <span class="nav-text">規則</span></button>
     </div>
   </header>
 
@@ -29,6 +29,22 @@
       <div class="setup-header-box">
         <h2 class="setup-title">🎭 遊戲人數與陣營配置</h2>
         <p class="setup-subtitle">一台手機輪流傳遞查看詞底，即可快速開局！</p>
+      </div>
+
+      <div class="config-card">
+        <div class="config-row">
+          <div class="config-label-group">
+            <label for="selectSetupCategory" class="config-label">🎯 選擇題庫分類</label>
+          </div>
+          <select class="manage-select" id="selectSetupCategory" aria-label="選擇題庫分類">
+            <option value="all" selected>🌟 隨機全分類 (250 組)</option>
+            <option value="life">🏠 生活日常 (50 組)</option>
+            <option value="food">🍔 美食吃貨 (50 組)</option>
+            <option value="fun">🎮 休閒娛樂 (50 組)</option>
+            <option value="work">💼 職場人生 (50 組)</option>
+            <option value="faith">✝️ 信仰恩典 (50 組)</option>
+          </select>
+        </div>
       </div>
 
       <div class="config-card">
@@ -71,19 +87,6 @@
           </div>
         </div>
         </div>
-
-      <!-- 題庫分類選擇 -->
-      <div class="config-card">
-        <span class="config-label">🏷️ 選擇題庫分類</span>
-        <div class="category-chips" id="catChipsContainer">
-          <button class="cat-chip active" data-cat="all">🌟 隨機全分類</button>
-          <button class="cat-chip" data-cat="life">🏠 生活日常</button>
-          <button class="cat-chip" data-cat="food">🍔 美食吃貨</button>
-          <button class="cat-chip" data-cat="fun">🎮 休閒娛樂</button>
-          <button class="cat-chip" data-cat="work">💼 職場人生</button>
-          <button class="cat-chip" data-cat="faith">✝️ 信仰恩典</button>
-        </div>
-      </div>
 
       <div class="bottom-actions">
         <button class="btn-main" id="btnStartGame">
@@ -218,7 +221,7 @@
   <aside class="modal-overlay" id="modalHelp" aria-hidden="true">
     <div class="modal-content">
       <div class="modal-header">
-        <h2 class="modal-title">📖 誰是臥底 規則說明</h2>
+        <h2 class="modal-title">📖 規則說明</h2>
         <button class="btn-icon" id="btnCloseHelpX">✕</button>
       </div>
       <div class="modal-body">
@@ -393,9 +396,6 @@
           </div>
         </div>
       </div>
-      <div class="modal-footer">
-        <button class="btn-main" id="btnCloseHelp">我知道了，開始玩！</button>
-      </div>
     </div>
   </aside>
 
@@ -407,61 +407,101 @@
         <button class="btn-icon" id="btnCloseManageX">✕</button>
       </div>
 
-      <!-- 上方四大導航分頁 -->
+      <!-- 上方雙導航分頁 -->
       <nav class="manage-subtabs" aria-label="設定分頁導航">
-        <button class="subtab-btn active" id="tabBtnMode">🎲 出題模式</button>
-        <button class="subtab-btn" id="tabBtnList">📋 題庫總覽與勾選</button>
-        <button class="subtab-btn" id="tabBtnAdd">➕ 新增題目 / 分類</button>
-        <button class="subtab-btn" id="tabBtnBackup">💾 匯出 / 匯入 (TXT)</button>
+        <button class="subtab-btn active" id="tabBtnMode">🎲 模式</button>
+        <button class="subtab-btn" id="tabBtnList">📋 題庫</button>
       </nav>
 
       <div class="modal-body">
-        <!-- 分頁 1: 出題模式設定 (題庫隨機 / 僅出勾選題目 / 循序出題) -->
+        <!-- 分頁 1: 出題模式 -->
         <section class="manage-panel active" id="panelMode">
-          <div class="mode-options-list">
-            <label class="mode-card">
-              <input type="radio" name="playMode" value="random" checked>
-              <div class="mode-info">
-                <div class="mode-title">🎲 題庫隨機出題 (預設推薦)</div>
-                <div class="mode-desc">在當前選定的分類中，打亂順序隨機出題，每題都是驚喜。</div>
-              </div>
-            </label>
-
-            <label class="mode-card">
-              <input type="radio" name="playMode" value="selected">
-              <div class="mode-info">
-                <div class="mode-title">🎯 僅出勾選的題目 (自選出題模式)</div>
-                <div class="mode-desc">只會在您在「題庫總覽」中打勾的題目裡出題！適合聚會前主持人挑選精選題。</div>
-              </div>
-            </label>
-
-            <label class="mode-card">
-              <input type="radio" name="playMode" value="sequential">
-              <div class="mode-info">
-                <div class="mode-title">📜 循序依序出題 (排程模式)</div>
-                <div class="mode-desc">按照題庫編號第 1 題、第 2 題由小到大依序出題，不打亂。</div>
-              </div>
-            </label>
-          </div>
-
-          <div class="help-box mode-status-box">
-            <span id="modeStatusText">目前已勾選：85 組詞條。出題時將從中抽選。</span>
+          <div class="settings-group">
+            <label for="selectUcPlayMode" class="settings-label">🎲 選擇出題模式：</label>
+            <select class="manage-select" id="selectUcPlayMode">
+              <option value="random">🎲 題庫隨機出題（預設推薦）</option>
+              <option value="selected">🎯 僅出勾選題目（自選精選題庫）</option>
+              <option value="sequential">📜 循序依序出題（排程模式）</option>
+            </select>
           </div>
         </section>
 
-        <!-- 分頁 2: 題庫列表與預覽、勾選、刪除 -->
+        <!-- 分頁 2: 題庫列表與預覽、勾選、刪除 (含可收合新增與匯出入) -->
         <section class="manage-panel" id="panelList">
           <div class="panel-toolbar">
-            <div class="toolbar-left">
-              <select id="selectFilterCat" class="manage-select" aria-label="篩選分類">
-                <option value="all">全部詞條 (全部分類)</option>
-              </select>
-              <span class="count-badge" id="listCountBadge">共 85 題</span>
-            </div>
             <div class="toolbar-right">
-              <button class="btn-action-sm" id="btnSelectAll">全選<br>當前</button>
-              <button class="btn-action-sm" id="btnClearSelection">清空<br>勾選</button>
-              <button class="btn-action-sm btn-danger-sm" id="btnResetDefault" title="恢復官方預設 85 題">🔄 重設<br>原廠</button>
+              <button class="btn-action-sm" id="btnSelectAll">✅ 全選</button>
+              <button class="btn-action-sm" id="btnClearSelection">❌ 全部取消</button>
+              <button class="btn-action-sm btn-danger-sm" id="btnResetDefault" title="恢復官方預設題庫">🔄 重設原廠</button>
+              <button class="btn-action-sm btn-toggle-tool" id="btnUcToggleAdd" type="button">➕ 新增</button>
+              <button class="btn-action-sm btn-toggle-tool" id="btnUcToggleIO" type="button">💾 匯出/匯入</button>
+            </div>
+            <div class="toolbar-left">
+              <div class="filter-select-row">
+                <label for="selectFilterCat" class="info-picker-label">分類：</label>
+                <select id="selectFilterCat" class="manage-select" aria-label="篩選分類">
+                  <option value="all">全部詞條 (全部分類)</option>
+                </select>
+              </div>
+              <span class="count-badge" id="listCountBadge">已勾選 250 組</span>
+            </div>
+          </div>
+
+          <!-- 可收合：新增詞條與自訂分類 -->
+          <div class="collapsible-tool-panel is-hidden" id="ucPanelAdd">
+            <form id="formAddQuestion" class="manage-form">
+              <div class="form-row">
+                <label class="form-label">選擇或新增分類：</label>
+                <div class="cat-input-group">
+                  <select id="selectAddCat" class="manage-select">
+                    <option value="life">生活日常</option>
+                    <option value="food">美食吃貨</option>
+                    <option value="fun">休閒娛樂</option>
+                    <option value="work">職場人生</option>
+                    <option value="faith">信仰恩典 (聖經/基督教)</option>
+                    <option value="__new__">➕ 自訂新分類...</option>
+                  </select>
+                  <input type="text" id="inputNewCat" class="manage-input input-hidden" placeholder="輸入自訂分類名稱 (如: 愛情心動)" maxlength="15">
+                </div>
+              </div>
+
+              <div class="form-row">
+                <label class="form-label">🔵 詞條 A（例如平民詞）：</label>
+                <input type="text" id="inputWordA" class="manage-input" placeholder="例：牛肉麵" required maxlength="20">
+              </div>
+
+              <div class="form-row">
+                <label class="form-label">🔴 詞條 B（例如臥底詞）：</label>
+                <input type="text" id="inputWordB" class="manage-input" placeholder="例：羊肉麵" required maxlength="20">
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-control btn-primary" id="btnSaveQuestion">💾 儲存並加入題庫</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- 可收合：匯出與匯入題庫 (純 TXT) -->
+          <div class="collapsible-tool-panel is-hidden" id="ucPanelIO">
+            <div class="backup-grid">
+              <div class="backup-card">
+                <div class="backup-title">📤 匯出題庫 (純文字 TXT 檔)</div>
+                <p class="backup-desc">將當前所有題庫（包含官方與您自訂的所有詞條、分類）匯出為直覺好讀的 <code>.txt</code> 記事本文檔，方便用任何編輯器查看與修改！</p>
+                <button class="btn-control btn-primary" id="btnExportTxt">📥 下載題庫文字檔 (TXT)</button>
+              </div>
+
+              <div class="backup-card">
+                <div class="backup-title">📥 匯入題庫 (完全覆蓋)</div>
+                <p class="backup-desc">上傳 <code>.txt</code> 記事本題庫檔案（格式：<code>分類 | 詞條A | 詞條B</code>，每行一組）。</p>
+                <div class="import-actions">
+                  <input type="file" id="inputFileImport" accept=".txt" class="file-input-hidden">
+                  <button class="btn-control" id="btnTriggerFile">📂 選擇 TXT 檔案</button>
+                </div>
+              </div>
+            </div>
+            <div class="shortcut-tip txt-format-tip">
+              📝 <strong>TXT 格式說明</strong>：一行一組，以直線符號 <code>|</code> 分隔。例如：
+              <br><code>美食吃貨 | 牛肉麵 | 羊肉麵</code>
             </div>
           </div>
 
@@ -469,69 +509,8 @@
             <!-- 由 app.js 動態渲染詞條清單 -->
           </div>
         </section>
-
-        <!-- 分頁 3: 新增詞條與自訂分類 -->
-        <section class="manage-panel" id="panelAdd">
-          <form id="formAddQuestion" class="manage-form">
-            <div class="form-row">
-              <label class="form-label">選擇或新增分類：</label>
-              <div class="cat-input-group">
-                <select id="selectAddCat" class="manage-select">
-                  <option value="life">生活日常</option>
-                  <option value="food">美食吃貨</option>
-                  <option value="fun">休閒娛樂</option>
-                  <option value="work">職場人生</option>
-                  <option value="faith">信仰恩典 (聖經/基督教)</option>
-                  <option value="__new__">➕ 自訂新分類...</option>
-                </select>
-                <input type="text" id="inputNewCat" class="manage-input input-hidden" placeholder="輸入自訂分類名稱 (如: 愛情心動)" maxlength="15">
-              </div>
-            </div>
-
-            <div class="form-row">
-              <label class="form-label">🔵 詞條 A（例如平民詞）：</label>
-              <input type="text" id="inputWordA" class="manage-input" placeholder="例：牛肉麵" required maxlength="20">
-            </div>
-
-            <div class="form-row">
-              <label class="form-label">🔴 詞條 B（例如臥底詞）：</label>
-              <input type="text" id="inputWordB" class="manage-input" placeholder="例：羊肉麵" required maxlength="20">
-            </div>
-
-            <div class="form-actions">
-              <button type="submit" class="btn-control btn-primary" id="btnSaveQuestion">💾 儲存並加入題庫</button>
-            </div>
-          </form>
-        </section>
-
-        <!-- 分頁 4: 匯出與匯入題庫 (TXT 純文字) -->
-        <section class="manage-panel" id="panelBackup">
-          <div class="backup-grid">
-            <div class="backup-card">
-              <div class="backup-title">📤 匯出題庫 (純文字 TXT 檔)</div>
-              <p class="backup-desc">將當前所有題庫（包含官方與您自訂的所有詞條、分類）匯出為直覺好讀的 <code>.txt</code> 記事本文檔，方便用任何編輯器查看與修改！</p>
-              <button class="btn-control btn-primary" id="btnExportTxt">📥 下載題庫文字檔 (TXT)</button>
-            </div>
-
-            <div class="backup-card">
-              <div class="backup-title">📥 匯入題庫 (完全覆蓋)</div>
-              <p class="backup-desc">上傳 <code>.txt</code> 記事本題庫檔案（格式：<code>分類 | 詞條A | 詞條B</code>，每行一題）。亦相容先前備份的 <code>.json</code>。</p>
-              <div class="import-actions">
-                <input type="file" id="inputFileImport" accept=".txt,.json" class="file-input-hidden">
-                <button class="btn-control" id="btnTriggerFile">📂 選擇 TXT / JSON 檔案</button>
-              </div>
-            </div>
-          </div>
-          <div class="shortcut-tip txt-format-tip">
-            📝 <strong>TXT 格式說明</strong>：一行一組，以直線符號 <code>|</code> 分隔。例如：
-            <br><code>美食吃貨 | 牛肉麵 | 羊肉麵</code>
-          </div>
-        </section>
       </div>
 
-      <div class="modal-footer">
-        <button class="btn-control btn-primary" id="btnCloseManage">完成返回遊戲</button>
-      </div>
     </div>
   </aside>
 

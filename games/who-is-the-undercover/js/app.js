@@ -153,8 +153,8 @@ class UndercoverGame {
       this.modalHelp.setAttribute('aria-hidden', 'true');
     };
     this.btnHelp.addEventListener('click', openHelp);
-    this.btnCloseHelp.addEventListener('click', closeHelp);
-    this.btnCloseHelpX.addEventListener('click', closeHelp);
+    if (this.btnCloseHelp) this.btnCloseHelp.addEventListener('click', closeHelp);
+    if (this.btnCloseHelpX) this.btnCloseHelpX.addEventListener('click', closeHelp);
     this.modalHelp.addEventListener('click', (e) => {
       if (e.target === this.modalHelp) closeHelp();
     });
@@ -491,14 +491,16 @@ class UndercoverGame {
     this.enableBlankGuess = true;
 
     // 分類標籤點擊
-    this.catChipsContainer.addEventListener('click', (e) => {
-      const chip = e.target.closest('.cat-chip');
-      if (!chip) return;
-      soundFx.playTap();
-      this.catChipsContainer.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
-      chip.classList.add('active');
-      this.currentCategory = chip.dataset.cat;
-    });
+    if (this.catChipsContainer) {
+      this.catChipsContainer.addEventListener('click', (e) => {
+        const chip = e.target.closest('.cat-chip');
+        if (!chip) return;
+        soundFx.playTap();
+        this.catChipsContainer.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        this.currentCategory = chip.dataset.cat;
+      });
+    }
 
     // 開始發放身分
     this.btnStartGame.addEventListener('click', () => {
@@ -688,21 +690,23 @@ class UndercoverGame {
     return this.words.filter(w => w.category === cat);
   }
 
-  // 渲染題庫管理下拉選單
+  // 渲染題庫管理下拉選單（含各分類題數統計）
   populateCatDropdowns() {
     if (!this.selectFilterCat) return;
     const currentVal = this.selectFilterCat.value;
+    const counts = {};
+    this.words.forEach(w => { counts[w.category] = (counts[w.category] || 0) + 1; });
     const cats = [...new Set(this.words.map(w => JSON.stringify({ key: w.category, name: w.categoryName || w.category })))].map(s => JSON.parse(s));
 
-    this.selectFilterCat.innerHTML = '<option value="all">全部詞條 (全部分類)</option>';
+    this.selectFilterCat.innerHTML = `<option value="all">全部詞條 (全部分類 · ${this.words.length} 組)</option>`;
     cats.forEach(c => {
       const opt = document.createElement('option');
       opt.value = c.key;
-      opt.textContent = c.name;
+      opt.textContent = `${c.name} (${counts[c.key] || 0} 組)`;
       this.selectFilterCat.appendChild(opt);
     });
 
-    if (cats.some(c => c.key === currentVal)) {
+    if (currentVal === 'all' || cats.some(c => c.key === currentVal)) {
       this.selectFilterCat.value = currentVal;
     }
   }
@@ -927,7 +931,8 @@ class UndercoverGame {
       faith: '信仰恩典'
     };
 
-    let catName = catMap[this.currentCategory] || '全部詞條';
+    const matchedWord = this.words.find(w => w.category === this.currentCategory);
+    let catName = catMap[this.currentCategory] || (matchedWord && (matchedWord.categoryName || matchedWord.category)) || '全部詞條';
     // 若為自選勾選模式
     if (this.playMode === 'selected') {
       return `🏷️ 題庫：自選勾選出題 (${this.selectedIds.size} 題)`;
@@ -1261,12 +1266,80 @@ class UndercoverGame {
   }
 }
 
+function initUcQuickControls(game) {
+  const btnCloseHelpX = document.getElementById('btnCloseHelpX');
+  const modalHelp = document.getElementById('modalHelp');
+  if (btnCloseHelpX && modalHelp) {
+    btnCloseHelpX.addEventListener('click', () => {
+      modalHelp.classList.remove('modal-active');
+    });
+  }
+
+  const selCat = document.getElementById('selectSetupCategory');
+  if (selCat && Array.isArray(game.words)) {
+    const names = { life: '🏠 生活日常', food: '🍔 美食吃貨', fun: '🎮 休閒娛樂', work: '💼 職場人生', faith: '✝️ 信仰恩典' };
+    const counts = {};
+    game.words.forEach(w => { counts[w.category] = (counts[w.category] || 0) + 1; });
+    let html = `<option value="all">🌟 隨機全分類 (${game.words.length} 組)</option>`;
+    Object.keys(counts).forEach(k => {
+      html += `<option value="${k}">${names[k] || k} (${counts[k]} 組)</option>`;
+    });
+    selCat.innerHTML = html;
+
+    // 讀回上次選擇，避免下拉選單與 game.currentCategory 不同步
+    try {
+      const savedCat = localStorage.getItem('dualbear_uc_category_v1');
+      if (savedCat && Array.from(selCat.options).some(o => o.value === savedCat)) {
+        game.currentCategory = savedCat;
+      }
+    } catch (err) {}
+    selCat.value = game.currentCategory || 'all';
+
+    selCat.addEventListener('change', (e) => {
+      game.currentCategory = e.target.value;
+      try { localStorage.setItem('dualbear_uc_category_v1', game.currentCategory); } catch (err) {}
+    });
+  }
+
+  // 兩個題庫標籤統一由 getCategoryModeText() 在 renderCurrentPeekPlayer / renderPlayStage 更新，
+  // 移除舊的重複覆蓋邏輯，避免格式與分類不同步。
+  const selMode = document.getElementById('selectUcPlayMode');
+  if (selMode) {
+    if (game.playMode) selMode.value = game.playMode;
+    selMode.addEventListener('change', (e) => {
+      game.playMode = e.target.value;
+      try { localStorage.setItem('dualbear_uc_mode_v1', game.playMode); } catch (err) {}
+    });
+  }
+
+  const btnAdd = document.getElementById('btnUcToggleAdd');
+  const btnIO = document.getElementById('btnUcToggleIO');
+  const panelAdd = document.getElementById('ucPanelAdd');
+  const panelIO = document.getElementById('ucPanelIO');
+  if (btnAdd && panelAdd) {
+    btnAdd.addEventListener('click', () => {
+      const opening = panelAdd.classList.contains('is-hidden');
+      panelAdd.classList.toggle('is-hidden', !opening);
+      btnAdd.classList.toggle('is-active', opening);
+      if (opening && panelIO) { panelIO.classList.add('is-hidden'); if (btnIO) btnIO.classList.remove('is-active'); }
+    });
+  }
+  if (btnIO && panelIO) {
+    btnIO.addEventListener('click', () => {
+      const opening = panelIO.classList.contains('is-hidden');
+      panelIO.classList.toggle('is-hidden', !opening);
+      btnIO.classList.toggle('is-active', opening);
+      if (opening && panelAdd) { panelAdd.classList.add('is-hidden'); if (btnAdd) btnAdd.classList.remove('is-active'); }
+    });
+  }
+}
+
 // 頁面載入後實例化核心遊戲
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => {
-    new UndercoverGame();
+    initUcQuickControls(new UndercoverGame());
   });
 } else {
-  new UndercoverGame();
+  initUcQuickControls(new UndercoverGame());
 }
 
