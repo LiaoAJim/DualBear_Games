@@ -138,6 +138,9 @@ class CatchPapayaApp {
     this.bestScoreVal = document.getElementById('bestScoreVal');
     this.newRecordBadge = document.getElementById('newRecordBadge');
     this.soundBtn = document.getElementById('soundBtn');
+    this.btnNavBack = document.getElementById('btnNavBack');
+    this.navBackIcon = document.getElementById('navBackIcon');
+    this.navBackText = document.getElementById('navBackText');
     this.bankBtn = document.getElementById('bankBtn');
     this.helpBtn = document.getElementById('helpBtn');
 
@@ -186,7 +189,7 @@ class CatchPapayaApp {
     this.btnPrevClosing = document.getElementById('btnPrevClosing');
     this.btnNextClosing = document.getElementById('btnNextClosing');
 
-    this.bestScoreVal.textContent = this.bestScore;
+    if (this.bestScoreVal) this.bestScoreVal.textContent = this.bestScore;
     this.soundBtn.textContent = this.soundEnabled ? '🔊' : '🔇';
   }
 
@@ -198,8 +201,26 @@ class CatchPapayaApp {
       if (this.soundEnabled) { this.ensureAudio(); this.beep(520, 0.08, 'sine', 0.05); }
     });
 
+    if (this.btnNavBack) {
+      this.btnNavBack.addEventListener('click', (e) => {
+        if (this.mode === 'playing' || this.mode === 'paused') {
+          e.preventDefault();
+          this.mode = 'ready';
+          if (this.rafId) cancelAnimationFrame(this.rafId);
+          this.clearItems();
+          this.roastModal.hidden = true;
+          this.hintEl.hidden = true;
+          this.blindBanner.hidden = true;
+          if (this.blindDirHints) this.blindDirHints.hidden = true;
+          this.btnEndEarly.hidden = true;
+          this.startScreen.hidden = false;
+          if (this.navBackIcon) this.navBackIcon.textContent = '🏠';
+          if (this.navBackText) this.navBackText.textContent = '回大廳';
+        }
+      });
+    }
     this.bankBtn.addEventListener('click', () => this.openBankModal('tabSettings'));
-    this.rulesSummaryBtn.addEventListener('click', () => this.openBankModal('tabSettings'));
+    if (this.rulesSummaryBtn) this.rulesSummaryBtn.addEventListener('click', () => this.openBankModal('tabSettings'));
     this.helpBtn.addEventListener('click', () => this.modalHelp.classList.add('open'));
 
     document.querySelectorAll('.btn-close-modal').forEach(btn => {
@@ -395,7 +416,9 @@ class CatchPapayaApp {
       : (this.settings.duration >= 60 ? `${this.settings.duration / 60}分鐘` : `${this.settings.duration}秒`);
     const livesLabel = this.settings.lives === 0 ? '∞命' : `${this.settings.lives}命`;
     const catLabel = this.settings.category === 'ALL' ? '全分類' : this.settings.category;
-    this.rulesSummaryBtn.textContent = `⏱️ ${durLabel} · ❤️ ${livesLabel} · 💬 每${this.settings.triggerEvery}壞瓜抽(${catLabel}) ⚙️`;
+    if (this.rulesSummaryBtn) {
+      this.rulesSummaryBtn.textContent = `⏱️ ${durLabel} · ❤️ ${livesLabel} · 💬 每${this.settings.triggerEvery}壞瓜抽(${catLabel}) ⚙️`;
+    }
 
     if (this.mode !== 'playing' && this.mode !== 'paused') {
       this.timeLeft = this.settings.duration;
@@ -445,8 +468,8 @@ class CatchPapayaApp {
     const r = this.stage.getBoundingClientRect();
     this.stageW = r.width;
     this.stageH = r.height;
-    this.playerW = this.playerEl.offsetWidth || 120;
-    this.playerH = this.playerW * 160 / 150;
+    this.playerW = this.playerEl.offsetWidth || 90;
+    this.playerH = this.playerW * 494 / 383;
     if (this.mode !== 'playing') { this.playerX = this.targetX = this.stageW / 2; }
     this.clampTarget();
     this.renderPlayer();
@@ -516,11 +539,11 @@ class CatchPapayaApp {
       : (roll < badP + goldP ? 'gold' : (Math.random() < 0.5 ? 'yellow' : 'green'));
 
     const defs = {
-      yellow: { art: '#yellowPapayaArt', w: 46, h: 60 },
-      green: { art: '#greenPapayaArt', w: 46, h: 60 },
-      gold: { art: '#goldPapayaArt', w: 48, h: 62 },
-      mold: { art: '#moldyPapayaArt', w: 46, h: 60 },
-      worm: { art: '#wormyPapayaArt', w: 46, h: 60 }
+      yellow: { art: '#yellowPapayaArt', w: 69, h: 90 },
+      green: { art: '#greenPapayaArt', w: 69, h: 90 },
+      gold: { art: '#goldPapayaArt', w: 72, h: 93 },
+      mold: { art: '#moldyPapayaArt', w: 69, h: 90 },
+      worm: { art: '#wormyPapayaArt', w: 69, h: 90 }
     };
     const def = defs[type];
     const el = document.createElement('div');
@@ -530,7 +553,7 @@ class CatchPapayaApp {
     el.innerHTML = `<svg viewBox="0 0 60 78"><use href="${def.art}"/></svg>`;
     this.stage.appendChild(el);
 
-    const margin = 34;
+    const margin = 48;
     const x = margin + Math.random() * Math.max(10, this.stageW - margin * 2);
     const ramp = 1 + 0.35 * progress;
     const blindSlow = this.playMode === 'blind' ? 0.65 : 1;
@@ -711,21 +734,23 @@ class CatchPapayaApp {
       this.spawn();
     }
 
-    const cy = this.catchY();
     const gy = this.groundY();
-    const crateHalf = this.playerW * 0.40;
+    const playerTop = this.stageH - 6 - this.playerH * 0.92;
+    const playerBottom = this.stageH - 6;
+    const hitHalf = this.playerW * 0.38;
     for (let i = this.items.length - 1; i >= 0; i--) {
       const it = this.items[i];
-      const prevBottom = it.y + it.h;
       it.y += it.vy * dt;
       it.rot += it.vr * dt;
       it.sway += dt * 2.2;
       it.drawX = it.x + Math.sin(it.sway) * 4;
       it.el.style.transform = `translate(${it.drawX - it.w / 2}px,${it.y}px) rotate(${it.rot}deg)`;
 
+      const top = it.y;
       const bottom = it.y + it.h;
-      const inCrateX = Math.abs(it.drawX - this.playerX) < crateHalf + it.w * 0.28;
-      if (inCrateX && prevBottom < cy + 16 && bottom >= cy - 6) {
+      const hitX = Math.abs(it.drawX - this.playerX) < hitHalf + it.w * 0.35;
+      const hitY = bottom >= playerTop && top <= playerBottom;
+      if (hitX && hitY) {
         this.items.splice(i, 1);
         if (it.el.parentNode) it.el.parentNode.removeChild(it.el);
         this.onCatch(it);
@@ -771,6 +796,8 @@ class CatchPapayaApp {
     this.blindBanner.hidden = this.playMode !== 'blind';
     this.blindDirHints.hidden = this.playMode !== 'blind';
     this.btnEndEarly.hidden = this.settings.duration !== 0;
+    if (this.navBackIcon) this.navBackIcon.textContent = '🚪';
+    if (this.navBackText) this.navBackText.textContent = '退出';
 
     this.mode = 'playing';
     this.measure();
@@ -807,13 +834,15 @@ class CatchPapayaApp {
     this.blindBanner.hidden = true;
     this.blindDirHints.hidden = true;
     this.btnEndEarly.hidden = true;
+    if (this.navBackIcon) this.navBackIcon.textContent = '🏠';
+    if (this.navBackText) this.navBackText.textContent = '回大廳';
     this.clearItems();
     this.updateHud();
 
     const isNewRecord = this.score > this.bestScore && this.score > 0;
     if (isNewRecord) {
       this.bestScore = this.score;
-      this.bestScoreVal.textContent = this.bestScore;
+      if (this.bestScoreVal) this.bestScoreVal.textContent = this.bestScore;
       try { localStorage.setItem(BEST_KEY, String(this.bestScore)); } catch (e) {}
     }
     this.newRecordBadge.hidden = !isNewRecord;
