@@ -135,6 +135,12 @@ html, body {
   width: 100%;
 }
 
+.status-row-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
 .status-card-pill {
   min-height: 54px;
   display: flex;
@@ -629,11 +635,11 @@ html, body {
 
 .penalty-box {
   width: 100%;
-  max-width: 460px;
+  max-width: 580px;
   background: rgba(239, 68, 68, 0.14);
   border: 1px solid rgba(239, 68, 68, 0.45);
   border-radius: 14px;
-  padding: 14px 18px;
+  padding: 18px 20px;
 }
 
 .penalty-label {
@@ -644,10 +650,10 @@ html, body {
 }
 
 .penalty-text {
-  font-size: 16px;
-  font-weight: 700;
+  font-size: clamp(24px, 6vw, 30px);
+  font-weight: 900;
   color: #ffffff;
-  line-height: 1.5;
+  line-height: 1.4;
 }
 
 .explosion-actions {
@@ -961,6 +967,10 @@ html, body {
   align-items: center;
   gap: 6px;
 }
+.filter-label {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 
 .questions-table-wrap {
   max-height: 320px;
@@ -979,7 +989,7 @@ html, body {
 .col-index-th { width: 38px; }
 .col-check { width: 44px; }
 .col-category-th { width: 92px; }
-.col-op { width: 48px; }
+.col-op { width: 62px; }
 
 .q-table th {
   position: sticky;
@@ -1162,7 +1172,13 @@ html, body {
     gap: 6px;
   }
 
-  .status-card-pill {
+  .status-row-grid2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.status-card-pill {
     min-height: 46px;
     padding: 6px 8px;
   }
@@ -1233,7 +1249,7 @@ html, body {
   .col-index-th { width: 28px; }
   .col-check { width: 32px; }
   .col-category-th { width: 48px; }
-  .col-op { width: 38px; }
+  .col-op { width: 46px; }
 
   .q-table th, .q-table td {
     padding: 6px 4px;
@@ -1243,4 +1259,79 @@ html, body {
   .cell-category {
     white-space: normal;
   }
+}
+
+/* 懲罰題庫分頁 */
+.penalty-add-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.penalty-add-row .form-input {
+  flex: 1 1 200px;
+}
+.penalties-list-wrap {
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.penalty-item-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid var(--surface-border);
+  border-radius: 10px;
+  padding: 6px 10px;
+}
+.penalty-item-idx {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: var(--accent-gold);
+  min-width: 24px;
+  text-align: center;
+}
+.penalty-edit-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--text-main);
+  font-size: 13.5px;
+  padding: 5px 8px;
+}
+.penalty-edit-input:focus {
+  outline: none;
+  background: rgba(15, 23, 42, 0.85);
+  border-color: var(--accent-orange);
+}
+.btn-del-penalty {
+  border: none;
+  background: transparent;
+  color: #fca5a5;
+  cursor: pointer;
+  font-size: 15px;
+  padding: 4px 6px;
+}
+
+.collapsible-tool-panel {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid var(--surface-border);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.collapsible-tool-panel.is-hidden {
+  display: none;
+}
+.btn-icon-nav.is-active {
+  background: rgba(249, 115, 22, 0.22);
+  border-color: var(--accent-orange);
+  color: #fed7aa;
 }

@@ -5,8 +5,8 @@ import { DEFAULT_QUESTIONS } from './questions.js';
 
 export class QuestionBank {
   constructor() {
-    this.storageKey = 'dualbear_bomb_questions_v1';
-    this.checkedKey = 'dualbear_bomb_checked_v1';
+    this.storageKey = 'dualbear_bomb_questions_v2';
+    this.checkedKey = 'dualbear_bomb_checked_v2';
     this.modeKey = 'dualbear_bomb_mode_v1';
     this.seqIndexKey = 'dualbear_bomb_seq_v1';
 

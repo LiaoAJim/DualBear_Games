@@ -1,16 +1,8 @@
 /**
- * 《限時炸彈 & 終極密碼》內建 180 題精選題庫（6 大 4 字分類，每類精確 30 題且絕不重複）
- * 1. 生活常識 (30 題)
- * 2. 爆笑腦洞 (30 題)
- * 3. 影音動漫 (30 題)
- * 4. 旅遊美食 (30 題)
- * 5. 靈魂拷問 (30 題)
- * 6. 團契聖經 (30 題)
+ * 《限時炸彈 & 終極密碼》精選破冰題庫（6 大 4 字分類，每類精確 50 題共 300 題不重複）
  */
 export const DEFAULT_QUESTIONS = [
-  // ==========================================
-  // 🏠 一、生活常識 (30 題)
-  // ==========================================
+  // 生活常識 (50 題)
   { id: "lc_01", category: "生活常識", prompt: "說出一種圓形的水果", example: "如：蘋果、西瓜、橘子" },
   { id: "lc_02", category: "生活常識", prompt: "說出一種常見的家用電器", example: "如：冰箱、微波爐、吹風機" },
   { id: "lc_03", category: "生活常識", prompt: "說出一種需要插電的3C產品", example: "如：筆電、平板、遊戲機" },
@@ -41,10 +33,27 @@ export const DEFAULT_QUESTIONS = [
   { id: "lc_28", category: "生活常識", prompt: "說出一種運動場上會用到的球類", example: "如：籃球、羽球、桌球" },
   { id: "lc_29", category: "生活常識", prompt: "說出一種需要定期修剪的東西", example: "如：頭髮、指甲、草皮" },
   { id: "lc_30", category: "生活常識", prompt: "說出一種在辦公桌上常見的物品", example: "如：滑鼠、便利貼、訂書機" },
-
-  // ==========================================
-  // 🤣 二、爆笑腦洞 (30 題)
-  // ==========================================
+  { id: "lf_31", category: "生活常識", prompt: "說出一種台灣常見的便利商店", example: "如：7-ELEVEN、全家、萊爾富、OK" },
+  { id: "lf_32", category: "生活常識", prompt: "說出一種客廳裡常見的家具或擺設", example: "如：沙發、茶几、電視櫃、抱枕" },
+  { id: "lf_33", category: "生活常識", prompt: "說出一種需要插電才能使用的家電", example: "如：冰箱、電鍋、吹風機、微波爐" },
+  { id: "lf_34", category: "生活常識", prompt: "說出一種冬天常穿的保暖衣物", example: "如：羽絨衣、圍巾、毛帽、發熱衣" },
+  { id: "lf_35", category: "生活常識", prompt: "說出一種文具店買得到的東西", example: "如：原子筆、立可帶、便利貼、筆記本" },
+  { id: "lf_36", category: "生活常識", prompt: "說出一種常見的交通工具", example: "如：捷運、高鐵、公車、腳踏車" },
+  { id: "lf_37", category: "生活常識", prompt: "說出一種浴室裡會出現的用品", example: "如：牙刷、毛巾、洗髮精、沐浴乳" },
+  { id: "lf_38", category: "生活常識", prompt: "說出一種台灣的國定假日名稱", example: "如：春節、清明節、端午節、中秋節" },
+  { id: "lf_39", category: "生活常識", prompt: "說出一種常見的球類運動", example: "如：籃球、羽球、桌球、排球" },
+  { id: "lf_40", category: "生活常識", prompt: "說出一種手機裡常用的社群或通訊軟體", example: "如：LINE、Instagram、Facebook、Threads" },
+  { id: "lf_41", category: "生活常識", prompt: "說出一種醫院或診所的科別名稱", example: "如：家醫科、牙科、眼科、耳鼻喉科" },
+  { id: "lf_42", category: "生活常識", prompt: "說出一種圓形或球狀的日常物品", example: "如：時鐘、硬幣、盤子、輪胎" },
+  { id: "lf_43", category: "生活常識", prompt: "說出一種常見的樂器名稱", example: "如：鋼琴、吉他、小提琴、爵士鼓" },
+  { id: "lf_44", category: "生活常識", prompt: "說出一種會發出聲音的家電或工具", example: "如：吸塵器、鬧鐘、果汁機、電風扇" },
+  { id: "lf_45", category: "生活常識", prompt: "說出一種台灣常見的樹種或花朵", example: "如：榕樹、櫻花、向日葵、百合花" },
+  { id: "lf_46", category: "生活常識", prompt: "說出一種學校裡會出現的教室或場所", example: "如：操場、圖書館、福利社、音樂教室" },
+  { id: "lf_47", category: "生活常識", prompt: "說出一種需要用鑰匙或感應卡打開的東西", example: "如：大門、機車、保險箱、信箱" },
+  { id: "lf_48", category: "生活常識", prompt: "說出一種常見的電腦或手機品牌", example: "如：Apple、ASUS、Samsung、acer" },
+  { id: "lf_49", category: "生活常識", prompt: "說出一種下雨天出門會用到的裝備", example: "如：雨傘、雨衣、雨鞋、防水袋" },
+  { id: "lf_50", category: "生活常識", prompt: "說出一種銀行或郵局可以辦理的業務", example: "如：存錢、領錢、匯款、寄包裹" },
+  // 爆笑腦洞 (50 題)
   { id: "fn_01", category: "爆笑腦洞", prompt: "說出一個遲到時最瞎的藉口", example: "如：被貓咪綁架、公車開去外太空" },
   { id: "fn_02", category: "爆笑腦洞", prompt: "說出一種如果動物會說話最想抱怨的事", example: "如：狗抱怨散步太短、貓嫌奴才太吵" },
   { id: "fn_03", category: "爆笑腦洞", prompt: "說出一個你最不想要擁有的超能力", example: "如：能聽見蚊子心聲、放屁變彩虹" },
@@ -75,10 +84,27 @@ export const DEFAULT_QUESTIONS = [
   { id: "fn_28", category: "爆笑腦洞", prompt: "說出一種讓人一秒清醒的方法", example: "如：老闆站在身後、手機掉進馬桶" },
   { id: "fn_29", category: "爆笑腦洞", prompt: "說出一個在聚會上最容易冷場的行為", example: "如：大家都在滑手機、講冷笑話" },
   { id: "fn_30", category: "爆笑腦洞", prompt: "說出一種如果能跟名人交換一天身分你想當誰", example: "如：周杰倫、馬斯克、大谷翔平" },
-
-  // ==========================================
-  // 🎬 三、影音動漫 (30 題)
-  // ==========================================
+  { id: "fn_31", category: "爆笑腦洞", prompt: "說出一個「遲到時最瞎但大家聽過」的藉口", example: "如：我家的貓把鬧鐘按掉了、電梯卡住" },
+  { id: "fn_32", category: "爆笑腦洞", prompt: "說出一個如果中了一億樂透最想買的廢物", example: "如：純金馬桶、會講話的垃圾桶" },
+  { id: "fn_33", category: "爆笑腦洞", prompt: "說出一種如果動物會講話最可能抱怨的事", example: "如：飼料太少、一直被拍照、洗澡太冷" },
+  { id: "fn_34", category: "爆笑腦洞", prompt: "說出一個在電梯裡遇到最尷尬的情況", example: "如：放屁、叫錯人名字、肚子咕嚕叫" },
+  { id: "fn_35", category: "爆笑腦洞", prompt: "說出一種你覺得「完全不實用」的超能力", example: "如：讓白開水變微溫、看穿襪子有沒有破" },
+  { id: "fn_36", category: "爆笑腦洞", prompt: "說出一個小時候曾經深信不疑的騙人傳說", example: "如：吞西瓜籽肚子會長西瓜、指月亮會被割耳朵" },
+  { id: "fn_37", category: "爆笑腦洞", prompt: "說出一種如果世界末日只剩這食物你會崩潰的菜", example: "如：三色豆、苦瓜、香菜、茄子" },
+  { id: "fn_38", category: "爆笑腦洞", prompt: "說出一個你在網路上買過最後悔的東西", example: "如：只用一次的運動器材、尺寸差超多的衣服" },
+  { id: "fn_39", category: "爆笑腦洞", prompt: "說出一句你手機電量只剩 1% 時最想發的訊息", example: "如：先幫我點餐、我快斷線了、救命" },
+  { id: "fn_40", category: "爆笑腦洞", prompt: "說出一個如果今天不用上班上課最想做的廢事", example: "如：睡到下午三點、追劇追到天亮" },
+  { id: "fn_41", category: "爆笑腦洞", prompt: "說出一種你覺得最像外星人的地球生物", example: "如：章魚、樹懶、變色龍、鴨嘴獸" },
+  { id: "fn_42", category: "爆笑腦洞", prompt: "說出一個在公共場合差點社死的瞬間", example: "如：跌倒假裝綁鞋帶、對陌生人揮手" },
+  { id: "fn_43", category: "爆笑腦洞", prompt: "說出一種如果食物會說話最常喊救命的食材", example: "如：火鍋裡的貢丸、被咬的雞排" },
+  { id: "fn_44", category: "爆笑腦洞", prompt: "說出一個你小時候跟爸媽吵架的超瞎理由", example: "如：妹妹多吃一塊肉、不想睡午覺" },
+  { id: "fn_45", category: "爆笑腦洞", prompt: "說出一件「以為沒人看到結果全場都在看」的事", example: "如：挖鼻孔、自言自語、跳舞" },
+  { id: "fn_46", category: "爆笑腦洞", prompt: "說出一種如果人生可以讀檔重來的尷尬時刻", example: "如：告白失敗、上台忘詞、傳錯群組" },
+  { id: "fn_47", category: "爆笑腦洞", prompt: "說出一個你最怕在冰箱深處翻出來的東西", example: "如：過期半年的優格、長毛的水果" },
+  { id: "fn_48", category: "爆笑腦洞", prompt: "說出一種如果明天起人類只能用跳的走路最慘的職業", example: "如：外送員、搬家工人、服務生" },
+  { id: "fn_49", category: "爆笑腦洞", prompt: "說出一個你曾經聽過最冷的冷笑話關鍵字", example: "如：小明的爸爸、香蕉皮、北極熊" },
+  { id: "fn_50", category: "爆笑腦洞", prompt: "說出一句如果今天自己是 NPC 站在路邊會講的台詞", example: "如：歡迎來到新手村、今天天氣真好" },
+  // 影音動漫 (50 題)
   { id: "mv_01", category: "影音動漫", prompt: "說出一部迪士尼經典動畫電影", example: "如：冰雪奇緣、獅子王、玩具總動員" },
   { id: "mv_02", category: "影音動漫", prompt: "說出一位漫威超級英雄", example: "如：鋼鐵人、蜘蛛人、美國隊長" },
   { id: "mv_03", category: "影音動漫", prompt: "說出一部日本經典熱血動漫", example: "如：海賊王、火影忍者、鬼滅之刃" },
@@ -109,10 +135,27 @@ export const DEFAULT_QUESTIONS = [
   { id: "mv_28", category: "影音動漫", prompt: "說出一個 DC 超級英雄或反派", example: "如：蝙蝠俠、超人、小丑" },
   { id: "mv_29", category: "影音動漫", prompt: "說出一首兒歌或童謠", example: "如：兩隻老虎、小星星、造飛機" },
   { id: "mv_30", category: "影音動漫", prompt: "說出一部推理或偵探題材的作品", example: "如：名偵探柯南、福爾摩斯、金田一" },
-
-  // ==========================================
-  // 🍜 四、旅遊美食 (30 題)
-  // ==========================================
+  { id: "mv_31", category: "影音動漫", prompt: "說出一部宮崎駿或吉卜力動畫電影", example: "如：神隱少女、龍貓、霍爾的移動城堡" },
+  { id: "mv_32", category: "影音動漫", prompt: "說出一部近年很紅的台劇或國片", example: "如：關於我和鬼變成家人的那件事、孤味" },
+  { id: "mv_33", category: "影音動漫", prompt: "說出一個超級英雄電影裡的反派或組織", example: "如：薩諾斯、洛基、九頭蛇、小丑" },
+  { id: "mv_34", category: "影音動漫", prompt: "說出一位漫威（Marvel）超級英雄角色", example: "如：鋼鐵人、蜘蛛人、美國隊長、雷神索爾" },
+  { id: "mv_35", category: "影音動漫", prompt: "說出一部你追過或聽過的知名韓劇", example: "如：愛的迫降、魷魚遊戲、黑暗榮耀" },
+  { id: "mv_36", category: "影音動漫", prompt: "說出一個知名的日本動漫角色名字", example: "如：魯夫、鳴人、炭治郎、五條悟" },
+  { id: "mv_37", category: "影音動漫", prompt: "說出一部經典台灣偶像劇或台劇", example: "如：想見你、惡作劇之吻、我們與惡的距離" },
+  { id: "mv_38", category: "影音動漫", prompt: "說出一個台灣知名的 YouTuber 或創作者", example: "如：蔡阿嘎、Joeman、阿滴、千千" },
+  { id: "mv_39", category: "影音動漫", prompt: "說出一首去 KTV 大家一定會大合唱的歌", example: "如：十年、小幸運、告白氣球、稻香" },
+  { id: "mv_40", category: "影音動漫", prompt: "說出一部皮克斯（Pixar）動畫電影", example: "如：腦筋急轉彎、可可夜總會、怪獸電力公司" },
+  { id: "mv_41", category: "影音動漫", prompt: "說出一個知名的電玩遊戲或手遊名稱", example: "如：寶可夢、薩爾達傳說、傳說對決、原神" },
+  { id: "mv_42", category: "影音動漫", prompt: "說出一部好看的推理、懸疑或偵探作品", example: "如：名偵探柯南、福爾摩斯、華燈初上" },
+  { id: "mv_43", category: "影音動漫", prompt: "說出一個經典卡通裡的反派角色", example: "如：火箭隊、灰太郎、庫洛洛、小丑" },
+  { id: "mv_44", category: "影音動漫", prompt: "說出一個台灣的知名樂團名稱", example: "如：五月天、蘇打綠、告五人、茄子蛋" },
+  { id: "mv_45", category: "影音動漫", prompt: "說出一部以運動為主題的動漫或電影", example: "如：灌籃高手、排球少年、網球王子" },
+  { id: "mv_46", category: "影音動漫", prompt: "說出一個常見的串流影音或音樂平台", example: "如：Netflix、Disney+、YouTube、Spotify" },
+  { id: "mv_47", category: "影音動漫", prompt: "說出一位著名的好萊塢電影演員", example: "如：湯姆克魯斯、李奧納多、基努李維" },
+  { id: "mv_48", category: "影音動漫", prompt: "說出一部你看過覺得超好笑的喜劇電影", example: "如：功夫、九品芝麻官、醉後大丈夫" },
+  { id: "mv_49", category: "影音動漫", prompt: "說出一個童年一定看過的電視卡通", example: "如：海綿寶寶、蠟筆小新、飛天小女警" },
+  { id: "mv_50", category: "影音動漫", prompt: "說出一首你最近手機裡常聽的流行歌", example: "如：跳樓機、APT.、星期五晚上" },
+  // 旅遊美食 (50 題)
   { id: "tf_01", category: "旅遊美食", prompt: "說出一種台灣夜市必吃小吃", example: "如：蚵仔煎、大腸包小腸、臭豆腐" },
   { id: "tf_02", category: "旅遊美食", prompt: "說出一個日本熱門旅遊城市", example: "如：東京、大阪、京都" },
   { id: "tf_03", category: "旅遊美食", prompt: "說出一種手搖飲料店的熱門品項", example: "如：珍珠奶茶、四季春茶、多多綠" },
@@ -143,10 +186,27 @@ export const DEFAULT_QUESTIONS = [
   { id: "tf_28", category: "旅遊美食", prompt: "說出一種用麵粉做的食物", example: "如：水餃、蔥油餅、麵包" },
   { id: "tf_29", category: "旅遊美食", prompt: "說出一種飯店或民宿裡會提供的備品", example: "如：拖鞋、吹風機、沐浴乳" },
   { id: "tf_30", category: "旅遊美食", prompt: "說出一種吃起來辣辣的食物", example: "如：麻辣鍋、泡菜、宮保雞丁" },
-
-  // ==========================================
-  // 💬 五、靈魂拷問 (30 題)
-  // ==========================================
+  { id: "tr_31", category: "旅遊美食", prompt: "說出一種台灣夜市必吃的小吃", example: "如：蚵仔煎、大腸包小腸、臭豆腐、地瓜球" },
+  { id: "tr_32", category: "旅遊美食", prompt: "說出一個台灣著名的離島或外島", example: "如：澎湖、金門、馬祖、小琉球、綠島" },
+  { id: "tr_33", category: "旅遊美食", prompt: "說出一種常見的台灣手搖飲料品項", example: "如：珍珠奶茶、四季春青茶、多多綠" },
+  { id: "tr_34", category: "旅遊美食", prompt: "說出一個日本熱門的旅遊城市或地區", example: "如：東京、大阪、京都、北海道、沖繩" },
+  { id: "tr_35", category: "旅遊美食", prompt: "說出一種早餐店點得到的餐點", example: "如：蛋餅、鐵板麵、蘿蔔糕、豬肉滿福堡" },
+  { id: "tr_36", category: "旅遊美食", prompt: "說出一個台灣著名的國家公園或風景區", example: "如：太魯閣、阿里山、日月潭、墾丁" },
+  { id: "tr_37", category: "旅遊美食", prompt: "說出一種常見的異國料理種類", example: "如：日本拉麵、韓式烤肉、泰式酸辣湯、義大利麵" },
+  { id: "tr_38", category: "旅遊美食", prompt: "說出一個台灣的火車站或捷運站名稱", example: "如：台北車站、板橋、西門、台中、左營" },
+  { id: "tr_39", category: "旅遊美食", prompt: "說出一種吃火鍋必加的配料", example: "如：高麗菜、金針菇、貢丸、王子麵" },
+  { id: "tr_40", category: "旅遊美食", prompt: "說出一個台灣的知名老街名稱", example: "如：九份老街、淡水老街、鹿港老街、大溪老街" },
+  { id: "tr_41", category: "旅遊美食", prompt: "說出一種台灣當季好吃的水果", example: "如：芒果、蓮霧、鳳梨、釋迦、草莓" },
+  { id: "tr_42", category: "旅遊美食", prompt: "說出一個東南亞熱門旅遊國家", example: "如：泰國、越南、新加坡、馬來西亞" },
+  { id: "tr_43", category: "旅遊美食", prompt: "說出一種常見的麵包或甜點名稱", example: "如：波蘿麵包、可頌、提拉米蘇、車輪餅" },
+  { id: "tr_44", category: "旅遊美食", prompt: "說出一個台灣的著名溫泉區", example: "如：北投、烏來、礁溪、知本、關子嶺" },
+  { id: "tr_45", category: "旅遊美食", prompt: "說出一種便當裡常見的主菜", example: "如：炸雞腿、滷排骨、控肉、烤鯖魚" },
+  { id: "tr_46", category: "旅遊美食", prompt: "說出一個歐洲著名的地標或景點", example: "如：艾菲爾鐵塔、羅馬競技場、大笨鐘" },
+  { id: "tr_47", category: "旅遊美食", prompt: "說出一種台灣知名的伴手禮", example: "如：鳳梨酥、太陽餅、牛軋糖、花生糖" },
+  { id: "tr_48", category: "旅遊美食", prompt: "說出一個去海邊或露營會帶的東西", example: "如：帳篷、野餐墊、防曬乳、墨鏡" },
+  { id: "tr_49", category: "旅遊美食", prompt: "說出一種冰品或消暑甜湯", example: "如：芒果冰、仙草凍、豆花、愛玉冰" },
+  { id: "tr_50", category: "旅遊美食", prompt: "說出一個你這輩子最想去的夢想國家", example: "如：瑞士、冰島、紐西蘭、挪威" },
+  // 靈魂拷問 (50 題)
   { id: "sq_01", category: "靈魂拷問", prompt: "說出一個你小時候的夢想職業", example: "如：太空人、老師、畫家" },
   { id: "sq_02", category: "靈魂拷問", prompt: "說出一件你這輩子做過最有勇氣的事", example: "如：一個人出國、主動告白" },
   { id: "sq_03", category: "靈魂拷問", prompt: "說出一個你最感謝的人（或角色）", example: "如：媽媽、國中班導師、好閨蜜" },
@@ -177,10 +237,27 @@ export const DEFAULT_QUESTIONS = [
   { id: "sq_28", category: "靈魂拷問", prompt: "說出一種你最喜歡的聚會活動", example: "如：玩桌遊、烤肉、唱歌" },
   { id: "sq_29", category: "靈魂拷問", prompt: "說出一個你覺得自己跟十年前最大的不同", example: "如：變得更沉穩、更懂得拒絕" },
   { id: "sq_30", category: "靈魂拷問", prompt: "說出今天聚會結束後你最想做的一件事", example: "如：回家洗熱水澡、好好睡一覺" },
-
-  // ==========================================
-  // ✝️ 六、團契聖經 (30 題)
-  // ==========================================
+  { id: "dp_31", category: "靈魂拷問", prompt: "說出一個你挑選朋友最看重的特質", example: "如：真誠、幽默、守信用、善良" },
+  { id: "dp_32", category: "靈魂拷問", prompt: "說出一件你這週覺得最值得感恩的小事", example: "如：工作順利完成、吃到好吃的晚餐" },
+  { id: "dp_33", category: "靈魂拷問", prompt: "說出一個你目前最想突破或改掉的壞習慣", example: "如：熬夜滑手機、拖延症、太愛喝飲料" },
+  { id: "dp_34", category: "靈魂拷問", prompt: "說出一項你覺得自己做得還不錯的優點", example: "如：很會傾聽、樂觀、很有耐心" },
+  { id: "dp_35", category: "靈魂拷問", prompt: "說出一個你小時候曾經夢想過的職業", example: "如：太空人、老師、醫生、甜點師" },
+  { id: "dp_36", category: "靈魂拷問", prompt: "說出一件能讓你瞬間心情變好的事情", example: "如：聽喜歡的歌、喝冰咖啡、被稱讚" },
+  { id: "dp_37", category: "靈魂拷問", prompt: "說出一個你生命中很想感謝的人（不用說全名）", example: "如：媽媽、以前的高中老師、好朋友" },
+  { id: "dp_38", category: "靈魂拷問", prompt: "說出一句你覺得很有力量的人生座右銘", example: "如：凡事盡力而為、船到橋頭自然直" },
+  { id: "dp_39", category: "靈魂拷問", prompt: "說出一個當你壓力大時最常做的紓壓方式", example: "如：去運動、大睡一覺、找朋友聊天" },
+  { id: "dp_40", category: "靈魂拷問", prompt: "說出一件你今年底前最想完成的小目標", example: "如：存到一筆錢、去一次旅行、減重 3 公斤" },
+  { id: "dp_41", category: "靈魂拷問", prompt: "說出一個別人對你做過會讓你很感動的小舉動", example: "如：記得我愛吃的東西、主動幫我撐傘" },
+  { id: "dp_42", category: "靈魂拷問", prompt: "說出一件你長大後才突然懂的道理", example: "如：健康最重要、時間真的過很快" },
+  { id: "dp_43", category: "靈魂拷問", prompt: "說出一個你目前生活中最珍惜的東西或關係", example: "如：家人健康、這群好朋友、穩定的工作" },
+  { id: "dp_44", category: "靈魂拷問", prompt: "說出一個你覺得「真正成熟的大人」具備的樣子", example: "如：情緒穩定、懂得體諒別人、為自己負責" },
+  { id: "dp_45", category: "靈魂拷問", prompt: "說出一件你曾經克服過的小恐懼", example: "如：敢一個人看電影、敢上台簡報" },
+  { id: "dp_46", category: "靈魂拷問", prompt: "說出一個你心目中「理想週末」的必備元素", example: "如：睡飽、好天氣、跟喜歡的人吃飯" },
+  { id: "dp_47", category: "靈魂拷問", prompt: "說出一項你很想學會但一直還沒開始的新技能", example: "如：彈吉他、學日文、游泳、剪輯影片" },
+  { id: "dp_48", category: "靈魂拷問", prompt: "說出一個如果在場朋友稱讚你什麼你會最開心", example: "如：很有品味、相處起來很舒服、很可靠" },
+  { id: "dp_49", category: "靈魂拷問", prompt: "說出一件你以前很在意、現在已經放下的事", example: "如：別人的眼光、過去的小失誤" },
+  { id: "dp_50", category: "靈魂拷問", prompt: "說出一句你想對十年前的自己說的話", example: "如：別太緊張、你現在做得很好" },
+  // 團契聖經 (50 題)
   { id: "bg_01", category: "團契聖經", prompt: "說出一位舊約聖經的人物", example: "如：摩西、大衛、亞伯拉罕" },
   { id: "bg_02", category: "團契聖經", prompt: "說出一位耶穌的十二門徒", example: "如：彼得、約翰、馬太" },
   { id: "bg_03", category: "團契聖經", prompt: "說出一卷新約聖經的書卷名稱", example: "如：馬太福音、羅馬書、啟示錄" },
@@ -210,12 +287,29 @@ export const DEFAULT_QUESTIONS = [
   { id: "bg_27", category: "團契聖經", prompt: "說出一個詩篇第 23 篇裡出現的畫面", example: "如：青草地、可安歇的水邊、死蔭幽谷" },
   { id: "bg_28", category: "團契聖經", prompt: "說出一位聖經中的勇士或士師", example: "如：參孫、基甸、約書亞" },
   { id: "bg_29", category: "團契聖經", prompt: "說出一個聖經裡的節期", example: "如：逾越節、五旬節、住棚節" },
-  { id: "bg_30", category: "團契聖經", prompt: "說出一句你最喜歡的聖經金句或經文", example: "如：喜樂的心乃是良藥、我靠著那加給我力量的凡事都能做" }
+  { id: "bg_30", category: "團契聖經", prompt: "說出一句你最喜歡的聖經金句或經文", example: "如：喜樂的心乃是良藥、我靠著那加給我力量的凡事都能做" },
+  { id: "bg_31", category: "團契聖經", prompt: "說出一位耶穌的十二門徒名字", example: "如：彼得、約翰、雅各、馬太、多馬" },
+  { id: "bg_32", category: "團契聖經", prompt: "說出一本舊約聖經的書卷名稱", example: "如：創世記、出埃及記、詩篇、箴言" },
+  { id: "bg_33", category: "團契聖經", prompt: "說出一本新約聖經的書卷名稱", example: "如：馬太福音、羅馬書、使徒行傳、啟示錄" },
+  { id: "bg_34", category: "團契聖經", prompt: "說出一位新約聖經裡寫書信的使徒", example: "如：保羅、彼得、約翰、雅各" },
+  { id: "bg_35", category: "團契聖經", prompt: "說出一個使徒行傳裡發生的事件", example: "如：五旬節聖靈降臨、保羅大馬色遇見主" },
+  { id: "bg_36", category: "團契聖經", prompt: "說出一首你很喜歡的詩歌或敬拜讚美歌名", example: "如：奇異恩典、雲上太陽、恩典之路" },
+  { id: "bg_37", category: "團契聖經", prompt: "說出一位舊約聖經裡的先知或士師名字", example: "如：撒母耳、底波拉、以利沙、耶利米" },
+  { id: "bg_38", category: "團契聖經", prompt: "說出一個聖經裡出現的城市或地名", example: "如：耶路撒冷、伯利恆、拿撒勒、加利利" },
+  { id: "bg_39", category: "團契聖經", prompt: "說出一個創世記裡上帝創造的東西", example: "如：光、太陽月亮、飛鳥魚類、亞當夏娃" },
+  { id: "bg_40", category: "團契聖經", prompt: "說出一個聖經裡出現的動物", example: "如：羊、獅子、鴿子、大魚、驢子" },
+  { id: "bg_41", category: "團契聖經", prompt: "說出一個「愛」在哥林多前書 13 章的特質", example: "如：恆久忍耐、又有恩慈、不嫉妒" },
+  { id: "bg_42", category: "團契聖經", prompt: "說出一個你在小組或教會最喜歡的時刻", example: "如：一起唱詩敬拜、愛宴吃飯、彼此代禱" },
+  { id: "bg_43", category: "團契聖經", prompt: "說出一個復活節相關的聖經事件或象徵", example: "如：空墳墓、十字架、滾開的石頭" },
+  { id: "bg_44", category: "團契聖經", prompt: "說出一位聖經裡的士師或領袖", example: "如：摩西、約書亞、大衛、尼希米" },
+  { id: "bg_45", category: "團契聖經", prompt: "說出一個主日學或聖經故事裡的小道具", example: "如：五個餅兩條魚、牧羊人的杖、約櫃" },
+  { id: "bg_46", category: "團契聖經", prompt: "說出一個你想向神祈求的祝福或恩典", example: "如：心裡有平安、家人身體健康、工作有智慧" },
+  { id: "bg_47", category: "團契聖經", prompt: "說出一個聖經中「信心」的榜樣人物", example: "如：亞伯拉罕、諾亞、但以理、喇合" },
+  { id: "bg_48", category: "團契聖經", prompt: "說出一個教會節期或特別聚會名稱", example: "如：聖誕夜、受難節、退修會、福音茶會" },
+  { id: "bg_49", category: "團契聖經", prompt: "說出一件你在信仰路上覺得最感動的事", example: "如：禱告蒙應允、被弟兄姊妹溫暖陪伴" },
+  { id: "bg_50", category: "團契聖經", prompt: "說出一句今天想送給小組夥伴的聖經祝福", example: "如：願耶和華賜福保護你、喜樂平安常在" }
 ];
 
-/**
- * 爆炸時的現場趣味懲罰籤筒（12 則）
- */
 export const DEFAULT_PENALTIES = [
   "🎤 用深情歌劇腔大聲唸出上一題的題目與自己的答案！",
   "📸 現場擺出一個最浮誇的「被炸飛」定格 Pose 讓大家拍照 3 秒！",

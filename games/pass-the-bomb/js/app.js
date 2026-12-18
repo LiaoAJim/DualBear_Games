@@ -24,9 +24,12 @@ class PassTheBombApp {
     this.currentQuestion = null;
     this.playCategory = 'ALL';
     this.selectedCategory = 'ALL';
-    this.autoNextOnPass = false;
-    this.showExampleKey = 'dualbear_bomb_show_example_v1';
-    this.showExample = localStorage.getItem(this.showExampleKey) !== 'false';
+    this.autoNextOnPassKey = 'dualbear_bomb_auto_next_v1';
+    this.autoNextOnPass = localStorage.getItem(this.autoNextOnPassKey) === 'true';
+    this.showExampleKey = 'dualbear_bomb_show_example_v2';
+    this.showExample = localStorage.getItem(this.showExampleKey) === 'true';
+    this.penaltiesStorageKey = 'dualbear_bomb_penalties_v1';
+    this.penalties = this.loadPenalties();
 
     // 終極密碼狀態
     this.codeMaxLimit = 100;
@@ -34,13 +37,6 @@ class PassTheBombApp {
     this.codeMax = 100;
     this.secretNumber = 50;
     this.codeHistory = [];
-
-    // 玩家名單與計分 (持久化)
-    this.playersStorageKey = 'dualbear_bomb_players_v1';
-    this.passOrderKey = 'dualbear_bomb_pass_order_v1';
-    this.passOrder = localStorage.getItem(this.passOrderKey) || 'sequential';
-    this.players = this.loadPlayers();
-    this.currentPlayerIndex = this.players.length > 0 ? 0 : -1;
 
     // 結語輪播卡片資料 (主持人引導專區：拆分為限時炸彈與終極密碼兩個獨立部分)
     this.closingCards = [
@@ -70,8 +66,10 @@ class PassTheBombApp {
     this.initDOM();
     this.bindEvents();
     this.updateCategoryDropdowns();
-    this.renderPlayersUI();
+    this.selectPassBehavior.value = String(this.autoNextOnPass);
+    this.selectAutoNextOnPass.value = String(this.autoNextOnPass);
     this.updateExampleVisibility();
+    this.renderPenaltiesList();
     this.loadNextQuestion(false);
     this.initSecretCode(100);
     this.renderClosingCard();
@@ -81,17 +79,16 @@ class PassTheBombApp {
     // 導航與音效
     this.btnSoundToggle = document.getElementById('btnSoundToggle');
     this.soundIcon = document.getElementById('soundIcon');
-    this.btnOpenPlayers = document.getElementById('btnOpenPlayers');
     this.btnOpenBank = document.getElementById('btnOpenBank');
     this.btnOpenHelp = document.getElementById('btnOpenHelp');
 
     // 狀態列
-    this.btnQuickSpinPlayer = document.getElementById('btnQuickSpinPlayer');
-    this.currentPlayerDisplay = document.getElementById('currentPlayerDisplay');
     this.passCountDisplay = document.getElementById('passCountDisplay');
     this.roundCountDisplay = document.getElementById('roundCountDisplay');
     this.selectPlayCategory = document.getElementById('selectPlayCategory');
     this.selectBombDuration = document.getElementById('selectBombDuration');
+    this.selectShowExample = document.getElementById('selectShowExample');
+    this.selectPassBehavior = document.getElementById('selectPassBehavior');
 
     // 模式切換
     this.btnModeBomb = document.getElementById('btnModeBomb');
@@ -105,7 +102,6 @@ class PassTheBombApp {
     this.bombEmoji = document.getElementById('bombEmoji');
     this.bombStatusText = document.getElementById('bombStatusText');
     this.categoryBadge = document.getElementById('categoryBadge');
-    this.btnToggleExample = document.getElementById('btnToggleExample');
     this.promptDisplay = document.getElementById('promptDisplay');
     this.exampleDisplay = document.getElementById('exampleDisplay');
 
@@ -133,15 +129,6 @@ class PassTheBombApp {
     this.btnDrawPenalty = document.getElementById('btnDrawPenalty');
     this.btnNextRound = document.getElementById('btnNextRound');
 
-    // 彈窗 1：玩家名單
-    this.modalPlayers = document.getElementById('modalPlayers');
-    this.inputNewPlayer = document.getElementById('inputNewPlayer');
-    this.btnAddPlayer = document.getElementById('btnAddPlayer');
-    this.btnSpinPlayer = document.getElementById('btnSpinPlayer');
-    this.btnClearPlayers = document.getElementById('btnClearPlayers');
-    this.selectPassOrder = document.getElementById('selectPassOrder');
-    this.playersListWrap = document.getElementById('playersListWrap');
-
     // 彈窗 2：題庫管理
     this.modalBank = document.getElementById('modalBank');
     this.bankTabBtns = document.querySelectorAll('.bank-tab-btn');
@@ -152,6 +139,10 @@ class PassTheBombApp {
     this.btnCheckAll = document.getElementById('btnCheckAll');
     this.btnUncheckAll = document.getElementById('btnUncheckAll');
     this.btnResetDefault = document.getElementById('btnResetDefault');
+    this.btnToggleAddPanel = document.getElementById('btnToggleAddPanel');
+    this.btnToggleIOPanel = document.getElementById('btnToggleIOPanel');
+    this.panelAddQuestion = document.getElementById('panelAddQuestion');
+    this.panelIOQuestion = document.getElementById('panelIOQuestion');
     this.selectCategoryFilter = document.getElementById('selectCategoryFilter');
     this.questionsTableBody = document.getElementById('questionsTableBody');
     this.inputNewCategory = document.getElementById('inputNewCategory');
@@ -161,6 +152,11 @@ class PassTheBombApp {
     this.textareaImport = document.getElementById('textareaImport');
     this.btnExecuteImport = document.getElementById('btnExecuteImport');
     this.btnDownloadTxt = document.getElementById('btnDownloadTxt');
+    this.penaltyCount = document.getElementById('penaltyCount');
+    this.inputNewPenalty = document.getElementById('inputNewPenalty');
+    this.btnAddPenalty = document.getElementById('btnAddPenalty');
+    this.btnResetPenalties = document.getElementById('btnResetPenalties');
+    this.penaltiesListWrap = document.getElementById('penaltiesListWrap');
 
     // 彈窗 3：規則與結語
     this.modalHelp = document.getElementById('modalHelp');
@@ -181,17 +177,11 @@ class PassTheBombApp {
     });
 
     // 彈窗開關
-    this.btnOpenPlayers.addEventListener('click', () => {
-      this.selectPassOrder.value = this.passOrder;
-      this.renderPlayersUI();
-      this.modalPlayers.classList.add('open');
-      this.sound.playTap();
-    });
-
     this.btnOpenBank.addEventListener('click', () => {
       this.selectPlayMode.value = this.bank.mode;
       this.updateCategoryDropdowns();
       this.renderBankTable();
+      this.renderPenaltiesList();
       this.modalBank.classList.add('open');
       this.sound.playTap();
     });
@@ -227,15 +217,26 @@ class PassTheBombApp {
       this.loadNextQuestion(true);
     });
 
-    // 限時炸彈操作
-    this.btnToggleExample.addEventListener('click', () => {
-      this.showExample = !this.showExample;
+    // 上方舉例與傳遞換題下拉選單
+    this.selectShowExample.addEventListener('change', (e) => {
+      this.showExample = e.target.value === 'true';
       try {
         localStorage.setItem(this.showExampleKey, String(this.showExample));
-      } catch (e) {}
+      } catch (err) {}
       this.updateExampleVisibility();
+    this.renderPenaltiesList();
       this.sound.playTap();
     });
+    this.selectPassBehavior.addEventListener('change', (e) => {
+      this.autoNextOnPass = e.target.value === 'true';
+      this.selectAutoNextOnPass.value = String(this.autoNextOnPass);
+      try {
+        localStorage.setItem(this.autoNextOnPassKey, String(this.autoNextOnPass));
+      } catch (err) {}
+      this.sound.playTap();
+    });
+
+    // 限時炸彈操作
     this.btnMainBombAction.addEventListener('click', () => this.handleMainBombAction());
     this.btnNextQuestion.addEventListener('click', () => {
       this.loadNextQuestion(true);
@@ -267,41 +268,6 @@ class PassTheBombApp {
       this.handleCodeGuess();
     });
 
-    // 玩家名單操作
-    this.btnQuickSpinPlayer.addEventListener('click', () => {
-      if (this.players.length === 0) {
-        this.renderPlayersUI();
-        this.modalPlayers.classList.add('open');
-        this.sound.playTap();
-      } else {
-        this.spinRandomPlayer();
-      }
-    });
-
-    this.btnAddPlayer.addEventListener('click', () => this.addPlayer());
-    this.inputNewPlayer.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        this.addPlayer();
-      }
-    });
-
-    this.btnSpinPlayer.addEventListener('click', () => this.spinRandomPlayer());
-    this.selectPassOrder.addEventListener('change', (e) => {
-      this.passOrder = e.target.value;
-      try {
-        localStorage.setItem(this.passOrderKey, this.passOrder);
-      } catch (err) {}
-      this.sound.playTap();
-    });
-    this.btnClearPlayers.addEventListener('click', () => {
-      this.players = [];
-      this.currentPlayerIndex = -1;
-      this.savePlayers();
-      this.renderPlayersUI();
-      this.sound.playTap();
-    });
-
     // 題庫管理分頁
     this.bankTabBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -321,6 +287,10 @@ class PassTheBombApp {
 
     this.selectAutoNextOnPass.addEventListener('change', (e) => {
       this.autoNextOnPass = e.target.value === 'true';
+      this.selectPassBehavior.value = String(this.autoNextOnPass);
+      try {
+        localStorage.setItem(this.autoNextOnPassKey, String(this.autoNextOnPass));
+      } catch (err) {}
       this.sound.playTap();
     });
 
@@ -342,7 +312,7 @@ class PassTheBombApp {
     });
 
     this.btnResetDefault.addEventListener('click', () => {
-      if (confirm('確定要重設回原廠 180 題題庫嗎？（自訂題目將會清除）')) {
+      if (confirm('確定要重設回原廠 300 題題庫嗎？（自訂題目將會清除）')) {
         this.bank.resetToDefault();
         this.updateCategoryDropdowns();
         this.renderBankTable();
@@ -350,9 +320,47 @@ class PassTheBombApp {
       }
     });
 
+    this.btnToggleAddPanel.addEventListener('click', () => {
+      const opening = this.panelAddQuestion.classList.contains('is-hidden');
+      this.panelAddQuestion.classList.toggle('is-hidden', !opening);
+      this.btnToggleAddPanel.classList.toggle('is-active', opening);
+      if (opening) {
+        this.panelIOQuestion.classList.add('is-hidden');
+        this.btnToggleIOPanel.classList.remove('is-active');
+      }
+      this.sound.playTap();
+    });
+
+    this.btnToggleIOPanel.addEventListener('click', () => {
+      const opening = this.panelIOQuestion.classList.contains('is-hidden');
+      this.panelIOQuestion.classList.toggle('is-hidden', !opening);
+      this.btnToggleIOPanel.classList.toggle('is-active', opening);
+      if (opening) {
+        this.panelAddQuestion.classList.add('is-hidden');
+        this.btnToggleAddPanel.classList.remove('is-active');
+      }
+      this.sound.playTap();
+    });
+
     this.btnSaveNewQuestion.addEventListener('click', () => this.handleSaveNewQuestion());
     this.btnExecuteImport.addEventListener('click', () => this.handleImportTxt());
     this.btnDownloadTxt.addEventListener('click', () => this.handleDownloadTxt());
+
+    this.btnAddPenalty.addEventListener('click', () => this.addPenalty());
+    this.inputNewPenalty.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        this.addPenalty();
+      }
+    });
+    this.btnResetPenalties.addEventListener('click', () => {
+      if (confirm('確定要恢復預設的 12 則趣味懲罰嗎？')) {
+        this.penalties = [...DEFAULT_PENALTIES];
+        this.savePenalties();
+        this.renderPenaltiesList();
+        this.sound.playTap();
+      }
+    });
 
     // 結語輪播
     this.btnPrevCard.addEventListener('click', () => {
@@ -393,8 +401,9 @@ class PassTheBombApp {
 
   updateExampleVisibility() {
     this.exampleDisplay.classList.toggle('is-hidden', !this.showExample);
-    this.btnToggleExample.classList.toggle('is-off', !this.showExample);
-    this.btnToggleExample.textContent = this.showExample ? '👁️ 隱藏舉例' : '🙈 顯示舉例';
+    if (this.selectShowExample) {
+      this.selectShowExample.value = String(this.showExample);
+    }
   }
 
   loadNextQuestion(playSound = true) {
@@ -472,27 +481,10 @@ class PassTheBombApp {
     this.tickTimeout = setTimeout(() => this.scheduleNextTick(), nextInterval);
   }
 
-  advanceToNextPlayer() {
-    if (this.players.length === 0) return;
-
-    if (this.passOrder === 'random' && this.players.length > 1) {
-      let nextIdx = this.currentPlayerIndex;
-      while (nextIdx === this.currentPlayerIndex) {
-        nextIdx = Math.floor(Math.random() * this.players.length);
-      }
-      this.currentPlayerIndex = nextIdx;
-    } else {
-      this.currentPlayerIndex = (this.currentPlayerIndex + 1) % this.players.length;
-    }
-    this.renderPlayersUI();
-  }
-
   passBombToNext() {
     this.passCount += 1;
     this.passCountDisplay.textContent = this.passCount;
     this.sound.playPass();
-
-    this.advanceToNextPlayer();
 
     if (this.autoNextOnPass) {
       this.loadNextQuestion(false);
@@ -526,24 +518,87 @@ class PassTheBombApp {
     this.stopBomb(true);
     this.sound.playBoom();
 
-    let victimText = '手持手機的苦主，請接受現場懲罰！';
-    if (this.players.length > 0 && this.currentPlayerIndex >= 0) {
-      const victim = this.players[this.currentPlayerIndex];
-      victim.booms += 1;
-      this.savePlayers();
-      this.renderPlayersUI();
-      victimText = `苦主「${victim.name}」被炸飛！💥`;
-    }
-
-    this.explosionVictimText.textContent = victimText;
+    this.explosionVictimText.textContent = '手拿炸彈的朋友接受小挑戰！💥';
     this.penaltyText.textContent = '點擊下方按鈕抽取現場懲罰！';
     this.explosionOverlay.classList.add('open');
   }
 
   drawRandomPenalty() {
-    const idx = Math.floor(Math.random() * DEFAULT_PENALTIES.length);
-    this.penaltyText.textContent = DEFAULT_PENALTIES[idx];
+    if (!this.penalties || this.penalties.length === 0) {
+      this.penaltyText.textContent = '目前沒有懲罰題目，請到「⚙️ 題庫 ➔ 💥 懲罰」新增或恢復預設！';
+      this.sound.playTap();
+      return;
+    }
+    const idx = Math.floor(Math.random() * this.penalties.length);
+    this.penaltyText.textContent = this.penalties[idx];
     this.sound.playWin();
+  }
+
+  loadPenalties() {
+    try {
+      const saved = localStorage.getItem(this.penaltiesStorageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return [...DEFAULT_PENALTIES];
+  }
+
+  savePenalties() {
+    try {
+      localStorage.setItem(this.penaltiesStorageKey, JSON.stringify(this.penalties));
+    } catch (e) {}
+  }
+
+  addPenalty() {
+    const text = this.inputNewPenalty.value.trim();
+    if (!text) return;
+    this.penalties.push(text);
+    this.inputNewPenalty.value = '';
+    this.savePenalties();
+    this.renderPenaltiesList();
+    this.sound.playTap();
+  }
+
+  renderPenaltiesList() {
+    if (!this.penaltiesListWrap) return;
+    if (this.penaltyCount) this.penaltyCount.textContent = this.penalties.length;
+    if (this.penalties.length === 0) {
+      this.penaltiesListWrap.innerHTML = '<div class="cell-hint">目前沒有懲罰題目，請在上方輸入新增或點擊「🔄 預設」。</div>';
+      return;
+    }
+    this.penaltiesListWrap.innerHTML = this.penalties.map((text, idx) => `
+      <div class="penalty-item-row">
+        <span class="penalty-item-idx">${idx + 1}.</span>
+        <input type="text" class="penalty-edit-input" data-p-idx="${idx}" value="${text.replace(/"/g, '&quot;')}" maxlength="80" />
+        <button type="button" class="btn-del-penalty" data-del-p="${idx}" title="刪除這則懲罰">🗑️</button>
+      </div>
+    `).join('');
+
+    this.penaltiesListWrap.querySelectorAll('.penalty-edit-input').forEach(input => {
+      const saveEdit = () => {
+        const idx = parseInt(input.getAttribute('data-p-idx'), 10);
+        const val = input.value.trim();
+        if (val) {
+          this.penalties[idx] = val;
+          this.savePenalties();
+        } else {
+          input.value = this.penalties[idx];
+        }
+      };
+      input.addEventListener('change', saveEdit);
+    });
+
+    this.penaltiesListWrap.querySelectorAll('[data-del-p]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-del-p'), 10);
+        this.penalties.splice(idx, 1);
+        this.savePenalties();
+        this.renderPenaltiesList();
+        this.sound.playTap();
+      });
+    });
   }
 
   resetAfterExplosion() {
@@ -592,15 +647,7 @@ class PassTheBombApp {
 
     if (val === this.secretNumber) {
       this.sound.playBoom();
-      let victimMsg = `💥 命中終極密碼「${this.secretNumber}」！`;
-      if (this.players.length > 0 && this.currentPlayerIndex >= 0) {
-        const victim = this.players[this.currentPlayerIndex];
-        victim.booms += 1;
-        this.savePlayers();
-        this.renderPlayersUI();
-        victimMsg = `💥 「${victim.name}」命中終極密碼「${this.secretNumber}」！`;
-      }
-      this.explosionVictimText.textContent = victimMsg;
+      this.explosionVictimText.textContent = `💥 命中終極密碼「${this.secretNumber}」！踩中密碼的朋友接受小挑戰！`;
       this.penaltyText.textContent = '點擊下方按鈕抽取現場懲罰！';
       this.explosionOverlay.classList.add('open');
       return;
@@ -620,131 +667,6 @@ class PassTheBombApp {
     this.codeHintMsg.textContent = `安全過關！新安全區間：${this.codeMin} ~ ${this.codeMax}`;
     this.codeHistoryBar.innerHTML = this.codeHistory.map(n => `<span class="history-chip">${n}</span>`).join('');
     this.sound.playPass();
-
-    this.advanceToNextPlayer();
-  }
-
-  // ==========================================
-  // 玩家名單與苦主轉盤
-  // ==========================================
-  loadPlayers() {
-    try {
-      const saved = localStorage.getItem(this.playersStorageKey);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch (e) {}
-    return [];
-  }
-
-  savePlayers() {
-    try {
-      localStorage.setItem(this.playersStorageKey, JSON.stringify(this.players));
-    } catch (e) {}
-  }
-
-  addPlayer() {
-    const name = this.inputNewPlayer.value.trim();
-    if (!name) return;
-    this.players.push({ name, booms: 0, shields: 1 });
-    if (this.currentPlayerIndex === -1) this.currentPlayerIndex = 0;
-    this.inputNewPlayer.value = '';
-    this.savePlayers();
-    this.renderPlayersUI();
-    this.sound.playTap();
-  }
-
-  spinRandomPlayer() {
-    if (this.players.length === 0) return;
-    let steps = 0;
-    const totalSteps = 10 + Math.floor(Math.random() * 6);
-
-    const spinStep = () => {
-      this.currentPlayerIndex = (this.currentPlayerIndex + 1) % this.players.length;
-      this.renderPlayersUI();
-      steps += 1;
-
-      if (steps < totalSteps) {
-        this.sound.playSpin();
-        setTimeout(spinStep, 60 + steps * 12);
-      } else {
-        this.sound.playWin();
-      }
-    };
-    spinStep();
-  }
-
-  renderPlayersUI() {
-    if (this.players.length === 0) {
-      this.currentPlayerDisplay.textContent = '自由傳機';
-      this.playersListWrap.innerHTML = '<div class="cell-hint">尚未新增玩家，目前為「自由傳機模式」。點擊上方輸入暱稱即可開啟名單計分！</div>';
-      return;
-    }
-
-    if (this.currentPlayerIndex >= this.players.length || this.currentPlayerIndex < 0) {
-      this.currentPlayerIndex = 0;
-    }
-
-    this.currentPlayerDisplay.textContent = this.players[this.currentPlayerIndex].name;
-
-    this.playersListWrap.innerHTML = this.players.map((p, idx) => `
-      <div class="player-item-row ${idx === this.currentPlayerIndex ? 'active-victim' : ''}">
-        <span class="player-item-name" data-select-idx="${idx}">${idx === this.currentPlayerIndex ? '🎯 ' : ''}${p.name}</span>
-        <div class="player-item-stats">
-          <span class="stat-chip" title="爆炸次數">
-            💥 ${p.booms}
-            <button class="btn-mini-adj" data-adj="boom-minus" data-idx="${idx}">-</button>
-            <button class="btn-mini-adj" data-adj="boom-plus" data-idx="${idx}">+</button>
-          </span>
-          <span class="stat-chip" title="免死金牌">
-            🛡️ ${p.shields}
-            <button class="btn-mini-adj" data-adj="shield-minus" data-idx="${idx}">-</button>
-            <button class="btn-mini-adj" data-adj="shield-plus" data-idx="${idx}">+</button>
-          </span>
-          <button class="btn-mini-adj" data-del-player="${idx}" title="移除玩家">🗑️</button>
-        </div>
-      </div>
-    `).join('');
-
-    this.playersListWrap.querySelectorAll('[data-select-idx]').forEach(el => {
-      el.addEventListener('click', () => {
-        this.currentPlayerIndex = parseInt(el.getAttribute('data-select-idx'), 10);
-        this.renderPlayersUI();
-        this.sound.playTap();
-      });
-    });
-
-    this.playersListWrap.querySelectorAll('[data-adj]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.getAttribute('data-idx'), 10);
-        const action = btn.getAttribute('data-adj');
-        const p = this.players[idx];
-        if (!p) return;
-
-        if (action === 'boom-plus') p.booms += 1;
-        if (action === 'boom-minus') p.booms = Math.max(0, p.booms - 1);
-        if (action === 'shield-plus') p.shields += 1;
-        if (action === 'shield-minus') p.shields = Math.max(0, p.shields - 1);
-
-        this.savePlayers();
-        this.renderPlayersUI();
-        this.sound.playTap();
-      });
-    });
-
-    this.playersListWrap.querySelectorAll('[data-del-player]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const idx = parseInt(btn.getAttribute('data-del-player'), 10);
-        this.players.splice(idx, 1);
-        if (this.currentPlayerIndex >= this.players.length) {
-          this.currentPlayerIndex = this.players.length - 1;
-        }
-        this.savePlayers();
-        this.renderPlayersUI();
-        this.sound.playTap();
-      });
-    });
   }
 
   // ==========================================
