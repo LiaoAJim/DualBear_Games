@@ -142,16 +142,16 @@ html, body {
 }
 
 .status-card-pill {
-  min-height: 54px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 8px 12px;
+  min-height: 40px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 6px 14px;
   border-radius: 12px;
   border: 1px solid var(--surface-border);
   background: rgba(15, 23, 42, 0.6);
   color: var(--text-main);
-  gap: 4px;
+  gap: 8px;
 }
 
 .status-card-player {
