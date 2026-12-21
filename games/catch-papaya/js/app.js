@@ -168,6 +168,7 @@ class CatchPapayaApp {
     this.selectLives = document.getElementById('selectLives');
     this.selectTriggerEvery = document.getElementById('selectTriggerEvery');
     this.selectPlayCategory = document.getElementById('selectPlayCategory');
+    this.selectStartCategory = document.getElementById('selectStartCategory');
     this.selectTopicMode = document.getElementById('selectTopicMode');
     this.bankCount = document.getElementById('bankCount');
     this.btnCheckAll = document.getElementById('btnCheckAll');
@@ -232,16 +233,25 @@ class CatchPapayaApp {
       bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
     });
 
-    this.modePkBtn.addEventListener('click', () => {
-      this.playMode = 'pk';
-      this.modePkBtn.classList.add('active');
-      this.modeBlindBtn.classList.remove('active');
-    });
-    this.modeBlindBtn.addEventListener('click', () => {
-      this.playMode = 'blind';
-      this.modeBlindBtn.classList.add('active');
-      this.modePkBtn.classList.remove('active');
-    });
+    const selectGameMode = document.getElementById('selectGameMode');
+    if (selectGameMode) {
+      selectGameMode.value = this.playMode || 'pk';
+      selectGameMode.addEventListener('change', e => {
+        this.playMode = e.target.value;
+      });
+    }
+    if (this.modePkBtn && this.modeBlindBtn) {
+      this.modePkBtn.addEventListener('click', () => {
+        this.playMode = 'pk';
+        this.modePkBtn.classList.add('active');
+        this.modeBlindBtn.classList.remove('active');
+      });
+      this.modeBlindBtn.addEventListener('click', () => {
+        this.playMode = 'blind';
+        this.modeBlindBtn.classList.add('active');
+        this.modePkBtn.classList.remove('active');
+      });
+    }
 
     // 規則設定變更
     this.selectDuration.addEventListener('change', e => {
@@ -263,9 +273,18 @@ class CatchPapayaApp {
     });
     this.selectPlayCategory.addEventListener('change', e => {
       this.settings.category = e.target.value;
+      if (this.selectStartCategory) this.selectStartCategory.value = e.target.value;
       this.saveSettings();
       this.syncSettingsUI();
     });
+    if (this.selectStartCategory) {
+      this.selectStartCategory.addEventListener('change', e => {
+        this.settings.category = e.target.value;
+        this.selectPlayCategory.value = e.target.value;
+        this.saveSettings();
+        this.syncSettingsUI();
+      });
+    }
     this.selectTopicMode.addEventListener('change', e => {
       this.bank.setMode(e.target.value);
     });
@@ -531,7 +550,7 @@ class CatchPapayaApp {
       let html = '';
       for (let i = 0; i < total; i++) {
         const lostCls = i >= this.lives ? ' class="lost"' : '';
-        html += `<svg viewBox="0 0 24 22"${lostCls}><use href="#heartArt"/></svg>`;
+        html += `<img src="assets/heartArt.svg" alt=""${lostCls}>`;
       }
       this.heartsEl.innerHTML = html;
     }
@@ -549,18 +568,18 @@ class CatchPapayaApp {
       : (roll < badP + goldP ? 'gold' : (Math.random() < 0.5 ? 'yellow' : 'green'));
 
     const defs = {
-      yellow: { art: '#yellowPapayaArt', w: 69, h: 90 },
-      green: { art: '#greenPapayaArt', w: 69, h: 90 },
-      gold: { art: '#goldPapayaArt', w: 72, h: 93 },
-      mold: { art: '#moldyPapayaArt', w: 69, h: 90 },
-      worm: { art: '#wormyPapayaArt', w: 69, h: 90 }
+      yellow: { art: 'assets/papaya-yellow.svg', w: 69, h: 90 },
+      green: { art: 'assets/papaya-green.svg', w: 69, h: 90 },
+      gold: { art: 'assets/papaya-gold.svg', w: 72, h: 93 },
+      mold: { art: 'assets/papaya-moldy.svg', w: 69, h: 90 },
+      worm: { art: 'assets/papaya-wormy.svg', w: 69, h: 90 }
     };
     const def = defs[type];
     const el = document.createElement('div');
     el.className = 'item' + (type === 'gold' ? ' gold' : '');
     el.style.width = `${def.w}px`;
     el.style.height = `${def.h}px`;
-    el.innerHTML = `<svg viewBox="0 0 60 78"><use href="${def.art}"/></svg>`;
+    el.innerHTML = `<img src="${def.art}" alt="">`;
     this.stage.appendChild(el);
 
     const margin = 48;
@@ -898,6 +917,10 @@ class CatchPapayaApp {
     this.selectPlayCategory.innerHTML = playHtml;
     this.selectPlayCategory.value = cats.includes(this.settings.category) ? this.settings.category : 'ALL';
     this.settings.category = this.selectPlayCategory.value;
+    if (this.selectStartCategory) {
+      this.selectStartCategory.innerHTML = playHtml;
+      this.selectStartCategory.value = this.settings.category;
+    }
 
     this.selectCategoryFilter.innerHTML = filterHtml;
     this.selectCategoryFilter.value = cats.includes(this.selectedFilterCat) ? this.selectedFilterCat : 'ALL';

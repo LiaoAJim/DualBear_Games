@@ -500,6 +500,62 @@ h1 .accent { color: var(--orange-deep); }
   font-weight: 700;
   transition: all 0.18s ease;
 }
+.top-controls-bar {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto 8px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 12px;
+}
+.top-ctrl-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 6px 10px;
+  min-width: 0;
+}
+.top-ctrl-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+.top-ctrl-select {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  color: #f8fafc;
+  border: none;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+}
+.top-ctrl-select option {
+  background: #0f172a;
+  color: #f8fafc;
+}
+@media (max-width: 640px) {
+  .top-controls-bar {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 獨立 SVG 素材自動等比例縮放適配 */
+img.bg { width: 100%; height: 100%; object-fit: cover; }
+.cast img, .papaya img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.hearts img { width: 18px; height: 18px; object-fit: contain; }
+.howto .rule img { width: 20px; height: 20px; object-fit: contain; }
+
+.start-category-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px; width: 100%; max-width: 320px; }
+.start-cat-label { font-size: 13px; font-weight: 700; color: #cbd5e1; white-space: nowrap; }
+.start-cat-select { flex: 1; background: rgba(15, 23, 42, 0.85); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; padding: 6px 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
 .mode-chip.active {
   background: linear-gradient(135deg, #f97316, #ea580c);
   border-color: transparent;
