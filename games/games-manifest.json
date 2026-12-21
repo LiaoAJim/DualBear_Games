@@ -118,7 +118,7 @@
       "倒塔懲罰"
     ],
     "minPlayers": 2,
-    "maxPlayers": 8,
+    "maxPlayers": 15,
     "author": "DualBear Games",
     "version": "1.0.0",
     "entry": "index.html",
