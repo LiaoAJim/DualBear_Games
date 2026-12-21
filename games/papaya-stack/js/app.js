@@ -9,17 +9,17 @@ var DIFFICULTY_LEVELS = {
 var selectedDifficulty = 3;
 // 主持人引導專區共用的四篇結語輪播卡片（規則彈窗與舊版說明彈窗同步使用）
 var HOST_GUIDES = [
-  "「今天的木瓜塔或許高低不同，但每一顆都是大家一起撐起來的。謝謝每一位願意接過手機、把專注與笑聲留在這裡的夥伴；不論塔疊了多高，這份一起屏息、一起歡呼的默契，已經穩穩地立在我們中間。」",
-  "「還記得塔晃了一下時，全場一起憋住的那口氣嗎？那些驚呼與笑聲，就是今天最好的破冰成果。請大家把這份輕鬆帶回座位，也帶進往後的日子：遇到生活晃一下的時候，先笑一笑，再一起想辦法，就沒有過不去的難關。」",
-  "「有人手穩、有人反應快，今天的塔教會我們：每個人的節奏都值得被欣賞。主持人可以邀請大家輪流說一句：『今天我最欣賞的是……』把掌聲送給身邊的人，也送給剛剛認真參與過的自己，讓這份肯定是今天最適合帶走的紀念。」",
-  "「最後，願我們把今天累積的信任與歡笑打包帶走。下次相聚時，再一起疊一座更高的塔、再多認識彼此一點。祝福大家接下來的一週心裡平穩、腳步踏實，天天都有好心情，也期待很快再聽到這熟悉的笑聲！」"
+  "🕊️【真誠與默契篇】（適合輕鬆溫馨、新朋友多）\n「今天的木瓜塔或許高低不同，但每一顆都是大家一起撐起來的。謝謝每一位願意接過手機、把專注與笑聲留在這裡的夥伴；不論塔疊了多高，這份一起屏息、一起歡呼的默契，已經穩穩地立在我們中間。」",
+  "🧩【肢體扶持與幽默篇】（適合熱鬧互相吐槽後）\n「還記得塔晃了一下時，全場一起憋住的那口氣嗎？那些驚呼與笑聲，就是今天最好的破冰成果。請大家把這份輕鬆帶回座位，也帶進往後的日子：遇到生活晃一下的時候，先笑一笑，再一起想辦法，就沒有過不去的難關。」",
+  "💡【節奏欣賞與肯定篇】（適合探討團隊與生活）\n「有人手穩、有人反應快，今天的塔教會我們：每個人的節奏都值得被欣賞。主持人可以邀請大家輪流說一句：『今天我最欣賞的是……』把掌聲送給身邊的人，也送給剛剛認真參與過的自己，讓這份肯定是今天最適合帶走的紀念。」",
+  "🙏【極簡祝福短禱篇】（適合想快速收尾直接禱告）\n「最後，願我們把今天累積的信任與歡笑打包帶走。下次相聚時，再一起疊一座更高的塔、再多認識彼此一點。祝福大家接下來的一週心裡平穩、腳步踏實，天天都有好心情，也期待很快再聽到這熟悉的笑聲！」"
 ];
-// 話題卡出題方式：隨機抽取或依序輪流，並記住玩家的選擇
+// 話題卡出題方式：隨機抽取／僅出勾選／循序依序，並記住玩家的選擇
 var TOPIC_MODE_KEY = "papayaStackTopicMode_v1";
 var topicDrawMode = "random";
 try {
   var savedTopicMode = localStorage.getItem(TOPIC_MODE_KEY);
-  if (savedTopicMode === "random" || savedTopicMode === "sequential") topicDrawMode = savedTopicMode;
+  if (savedTopicMode === "random" || savedTopicMode === "checked_only" || savedTopicMode === "sequential") topicDrawMode = savedTopicMode;
 } catch (e) {}
 var topicSeqIndex = {};
 // 共用的 DOM 捷徑：需置於模組頂層，供主迴圈與後續各初始化 IIFE 使用
@@ -49,6 +49,8 @@ var CAT_NAME_TO_ID = {
 
 var BANK_STORAGE_KEY = "papayaStackBank_v1";
 var bankItems = [];
+// ALL_TOPICS 為完整題庫；TOPICS 僅含勾選題目（全數取消時退回完整題庫避免空陣列）
+var ALL_TOPICS = { light:[], brain:[], life:[], soul:[], task:[], bible:[] };
 var TOPICS = { light:[], brain:[], life:[], soul:[], task:[], bible:[] };
 
 function loadBankItems(){
@@ -83,17 +85,16 @@ function saveBankItems(){
 }
 
 function syncTopicsFromBank(){
+  ALL_TOPICS = { light:[], brain:[], life:[], soul:[], task:[], bible:[] };
   TOPICS = { light:[], brain:[], life:[], soul:[], task:[], bible:[] };
   bankItems.forEach(function(item){
-    if (item.checked !== false && TOPICS[item.catId]) {
-      TOPICS[item.catId].push(item.text);
-    }
+    if (!ALL_TOPICS[item.catId]) return;
+    ALL_TOPICS[item.catId].push(item.text);
+    if (item.checked !== false) TOPICS[item.catId].push(item.text);
   });
   // 若某分類全部被取消勾選，fallback 使用該分類所有題目避免空陣列
   Object.keys(TOPICS).forEach(function(cid){
-    if (TOPICS[cid].length === 0) {
-      TOPICS[cid] = bankItems.filter(function(it){ return it.catId === cid; }).map(function(it){ return it.text; });
-    }
+    if (TOPICS[cid].length === 0) TOPICS[cid] = ALL_TOPICS[cid].slice();
   });
 }
 
@@ -274,7 +275,8 @@ if (soundOn) sfx("click");
 renderSoundBtn();
 
 function drawTopicFrom(cat){
-var pool = TOPICS[cat.id];
+// 隨機抽取與依序輪流使用完整題庫；僅出勾選話題使用已勾選題目池
+var pool = topicDrawMode === "checked_only" ? TOPICS[cat.id] : ALL_TOPICS[cat.id];
 if (topicDrawMode === "sequential") {
 var idx = topicSeqIndex[cat.id] || 0;
 if (idx >= pool.length) idx = 0;
@@ -1139,7 +1141,7 @@ requestAnimationFrame(frame);
   });
 })();
 
-// 題庫視窗雙分頁切換與「模式」分頁雙向同步
+// 題庫視窗雙分頁切換與「出題方式」設定（其餘參數由主視窗設定）
 (function initBankTabsAndMode(){
   var tabBtns = document.querySelectorAll("[data-bank-tab]");
   var paneMode = document.getElementById("tabBankMode");
@@ -1153,29 +1155,7 @@ requestAnimationFrame(frame);
     });
   });
 
-  var mDiff = document.getElementById("modalSelectDifficulty");
-  var tDiff = document.getElementById("selectDifficulty");
-  if (mDiff && tDiff) {
-    mDiff.value = tDiff.value;
-    mDiff.addEventListener("change", function(){
-      tDiff.value = mDiff.value;
-      tDiff.dispatchEvent(new Event("change"));
-    });
-    tDiff.addEventListener("change", function(){ mDiff.value = tDiff.value; });
-  }
-
-  var mPlayers = document.getElementById("modalSelectPlayerCount");
-  var tPlayers = document.getElementById("selectPlayerCount");
-  if (mPlayers && tPlayers) {
-    mPlayers.innerHTML = tPlayers.innerHTML;
-    mPlayers.value = tPlayers.value;
-    mPlayers.addEventListener("change", function(){
-      tPlayers.value = mPlayers.value;
-      tPlayers.dispatchEvent(new Event("change"));
-    });
-    tPlayers.addEventListener("change", function(){ mPlayers.value = tPlayers.value; });
-  }
-
+  // 人數、難度與分類僅由主視窗下拉選單設定，題庫彈窗不再重複
   var topicModeSel = document.getElementById("selectTopicMode");
   if (topicModeSel) {
     topicModeSel.value = topicDrawMode;
@@ -1185,16 +1165,5 @@ requestAnimationFrame(frame);
     });
   }
 
-  var mCat = document.getElementById("modalSelectCategory");
-  var tCat = document.getElementById("selectStartCategory");
-  if (mCat && tCat) {
-    mCat.innerHTML = tCat.innerHTML;
-    mCat.value = tCat.value;
-    mCat.addEventListener("change", function(){
-      tCat.value = mCat.value;
-      tCat.dispatchEvent(new Event("change"));
-    });
-    tCat.addEventListener("change", function(){ mCat.value = tCat.value; });
-  }
 })();
 })(); // 主函式收尾：所有初始化程序共用同一層變數範圍，避免共用的 DOM 捷徑與遊戲狀態越界

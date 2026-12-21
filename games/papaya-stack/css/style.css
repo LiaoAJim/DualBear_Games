@@ -1000,3 +1000,19 @@ body {
   gap: 12px;
   padding: 8px 4px 16px;
 }
+
+.bank-io-desc {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #4A3226;
+  font-weight: 700;
+}
+.bank-io-desc code {
+  background: #FFFDF8;
+  border: 1px solid #D7C2A8;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: monospace;
+  color: #D66830;
+}

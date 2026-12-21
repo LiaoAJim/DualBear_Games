@@ -172,24 +172,14 @@
 
 <div class="bank-tab-pane active" id="tabBankMode">
 <div class="bank-mode-form">
-<label class="bank-filter-label" for="modalSelectDifficulty">🔥 遊戲難度（5 級）：</label>
-<select class="bank-filter-select" id="modalSelectDifficulty">
-<option value="1">Lv.1 樂齡/幼童（超慢好接）</option>
-<option value="2">Lv.2 輕鬆暖場（慢速）</option>
-<option value="3">Lv.3 標準派對（預設）</option>
-<option value="4">Lv.4 進階挑戰（快速）</option>
-<option value="5">Lv.5 極限魔王（超快）</option>
-</select>
-<label class="bank-filter-label" for="modalSelectPlayerCount">👥 遊玩人數（2–15 人）：</label>
-<select class="bank-filter-select" id="modalSelectPlayerCount"></select>
-<label class="bank-filter-label" for="modalSelectCategory">🎯 話題卡出題分類：</label>
-<select class="bank-filter-select" id="modalSelectCategory"></select>
 <label class="bank-filter-label" for="selectTopicMode">🎲 話題卡出題方式：</label>
 <select class="bank-filter-select" id="selectTopicMode">
-<option value="random">🎲 隨機抽取（每局盡量不重複）</option>
-<option value="sequential">📜 依序輪流（照題庫順序）</option>
+<option value="random">🎲 隨機抽取（推薦 · 全題庫）</option>
+<option value="checked_only">🎯 僅出勾選話題</option>
+<option value="sequential">📜 循序依序出題</option>
 </select>
-<p class="modal-note">隨機抽取會在本局內盡量不重複；依序輪流會照題庫先後順序出題，輪完再從頭開始。</p>
+<p class="modal-note">隨機抽取從完整題庫抽取，且本局內盡量不重複；僅出勾選話題只抽已勾選的題目；循序依序照題庫順序出題，輪完再從頭開始。</p>
+<p class="modal-note">遊玩人數、難度與出題分類請於主視窗的下拉選單設定，避免重複。</p>
 </div>
 </div>
 
@@ -225,6 +215,7 @@
 </div>
 
 <div class="bank-subpanel" id="panelIOTopic" hidden>
+<p class="bank-io-desc"><b>📄 TXT 格式說明：</b>一行一題，以直線符號 <code>|</code> 分隔分類與題目（若未寫分類則預設為「輕鬆破冰」）。<br>範例：<code>輕鬆破冰|如果明天突然多出一天假，你最想拿來做什麼？</code></p>
 <div class="bank-io-btns">
 <input type="file" id="ioFileInput" accept=".txt,text/plain" hidden>
 <button type="button" class="btn-bank-tool" id="btnExportBank">匯出 TXT</button>
@@ -368,6 +359,6 @@
       </div>
     </div>
   </div>
-  <script type="module" src="js/app.js?v=1.0.1"></script>
+  <script type="module" src="js/app.js?v=1.0.3"></script>
 </body>
 </html>
