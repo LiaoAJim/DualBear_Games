@@ -425,9 +425,7 @@ return lean + sway;
 /* ---------------- actions ---------------- */
 $("btn-start").addEventListener("click", function(){ ensureAudio(); startGame();});
 $("btn-again").addEventListener("click", startGame);
-$("btn-again-settings").addEventListener("click", function(){
-screenResults.hidden = true; screenSetup.hidden = false; window.scrollTo(0,0);
-});
+// 「換設定」已移除：左上角「退出」即回到主視窗設定，避免重複入口
 $("btn-end").addEventListener("click", function(){ if (G) showResults();});
 
 $("btn-ready").addEventListener("click", function(){
@@ -1072,29 +1070,34 @@ requestAnimationFrame(frame);
   if (nextBtn) nextBtn.addEventListener('click', () => { idx = (idx + 1) % guides.length; renderGuide(); });
 })();
 
-// 左上角「回大廳」於遊戲進行中改為「退出」
+// 左上角「回大廳」於遊戲進行中或結算時改為「退出」，退出即回到主視窗（可重新設定）
 (function initTopHomeToggle(){
   var homeBtn = $("btn-home");
   if (!homeBtn) return;
   var homeIcon = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  function inSession(){
+    return !$("screen-game").hidden || !$("screen-results").hidden;
+  }
   function syncHomeBtn(){
-    var inGame = !$("screen-game").hidden;
-    homeBtn.innerHTML = homeIcon + (inGame ? "退出" : "回大廳");
-    homeBtn.setAttribute("aria-label", inGame ? "退出本局回到主畫面" : "回遊戲大廳");
+    var active = inSession();
+    homeBtn.innerHTML = homeIcon + (active ? "退出" : "回大廳");
+    homeBtn.setAttribute("aria-label", active ? "退出本局回到主視窗" : "回遊戲大廳");
   }
   homeBtn.addEventListener("click", function(e){
-    if (!$("screen-game").hidden) {
+    if (inSession()) {
       e.preventDefault();
       if (G && G.raf) cancelAnimationFrame(G.raf);
       G = null;
       $("screen-game").hidden = true;
       $("screen-results").hidden = true;
       $("screen-setup").hidden = false;
+      window.scrollTo(0,0);
       syncHomeBtn();
     }
   });
   var obs = new MutationObserver(syncHomeBtn);
   obs.observe($("screen-game"), { attributes: true, attributeFilter: ["hidden"] });
+  obs.observe($("screen-results"), { attributes: true, attributeFilter: ["hidden"] });
   syncHomeBtn();
 })();
 

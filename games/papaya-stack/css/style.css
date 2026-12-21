@@ -189,7 +189,7 @@ table.score td{ border-bottom:1px solid #22335A; font-weight:700;}
 table.score tr:last-child td{ border-bottom:none;}
 .pname{ display:inline-flex; align-items:center; gap:7px; font-weight:900;}
 .pname>.dot{ width:13px; height:13px; border-radius:50%; border:2px solid rgba(255,255,255,.3);}
-.result-btns{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:16px;}
+.result-btns{ display:grid; grid-template-columns:1fr; gap:12px; margin-top:16px;}
 .btn-ghost{
 border:2px solid var(--line); background:var(--paper); color:var(--ink); border-radius:15px;
 padding:18px; font-size:21px; font-weight:900; min-height:66px;
