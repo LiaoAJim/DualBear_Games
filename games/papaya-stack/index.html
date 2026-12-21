@@ -184,6 +184,12 @@
 <select class="bank-filter-select" id="modalSelectPlayerCount"></select>
 <label class="bank-filter-label" for="modalSelectCategory">🎯 話題卡出題分類：</label>
 <select class="bank-filter-select" id="modalSelectCategory"></select>
+<label class="bank-filter-label" for="selectTopicMode">🎲 話題卡出題方式：</label>
+<select class="bank-filter-select" id="selectTopicMode">
+<option value="random">🎲 隨機抽取（每局盡量不重複）</option>
+<option value="sequential">📜 依序輪流（照題庫順序）</option>
+</select>
+<p class="modal-note">隨機抽取會在本局內盡量不重複；依序輪流會照題庫先後順序出題，輪完再從頭開始。</p>
 </div>
 </div>
 
@@ -362,6 +368,6 @@
       </div>
     </div>
   </div>
-  <script type="module" src="js/app.js?v=1.0.0"></script>
+  <script type="module" src="js/app.js?v=1.0.1"></script>
 </body>
 </html>

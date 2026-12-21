@@ -7,6 +7,23 @@ var DIFFICULTY_LEVELS = {
   5: { speedMul: 2.30, missLimit: 13 }
 };
 var selectedDifficulty = 3;
+// 主持人引導專區共用的四篇結語輪播卡片（規則彈窗與舊版說明彈窗同步使用）
+var HOST_GUIDES = [
+  "「今天的木瓜塔或許高低不同，但每一顆都是大家一起撐起來的。謝謝每一位願意接過手機、把專注與笑聲留在這裡的夥伴；不論塔疊了多高，這份一起屏息、一起歡呼的默契，已經穩穩地立在我們中間。」",
+  "「還記得塔晃了一下時，全場一起憋住的那口氣嗎？那些驚呼與笑聲，就是今天最好的破冰成果。請大家把這份輕鬆帶回座位，也帶進往後的日子：遇到生活晃一下的時候，先笑一笑，再一起想辦法，就沒有過不去的難關。」",
+  "「有人手穩、有人反應快，今天的塔教會我們：每個人的節奏都值得被欣賞。主持人可以邀請大家輪流說一句：『今天我最欣賞的是……』把掌聲送給身邊的人，也送給剛剛認真參與過的自己，讓這份肯定是今天最適合帶走的紀念。」",
+  "「最後，願我們把今天累積的信任與歡笑打包帶走。下次相聚時，再一起疊一座更高的塔、再多認識彼此一點。祝福大家接下來的一週心裡平穩、腳步踏實，天天都有好心情，也期待很快再聽到這熟悉的笑聲！」"
+];
+// 話題卡出題方式：隨機抽取或依序輪流，並記住玩家的選擇
+var TOPIC_MODE_KEY = "papayaStackTopicMode_v1";
+var topicDrawMode = "random";
+try {
+  var savedTopicMode = localStorage.getItem(TOPIC_MODE_KEY);
+  if (savedTopicMode === "random" || savedTopicMode === "sequential") topicDrawMode = savedTopicMode;
+} catch (e) {}
+var topicSeqIndex = {};
+// 共用的 DOM 捷徑：需置於模組頂層，供主迴圈與後續各初始化 IIFE 使用
+function $(id){ return document.getElementById(id); }
 (function(){
 "use strict";
 
@@ -158,7 +175,6 @@ var PLAYER_COLORS = ["#E07B39","#7BAE4F","#5B8DB8","#D95D7E","#9B7BC8","#E8A13C"
 var DROPS_PER_PLAYER = 3;
 
 /* ---------------- dom ---------------- */
-function $(id){ return document.getElementById(id);}
 var screenSetup = $("screen-setup"), screenGame = $("screen-game"), screenResults = $("screen-results");
 var canvas = $("arena"), ctx = canvas.getContext("2d");
 var overlayPass = $("overlay-pass"), modalQuip = $("modal-quip");
@@ -258,9 +274,17 @@ if (soundOn) sfx("click");
 renderSoundBtn();
 
 function drawTopicFrom(cat){
+var pool = TOPICS[cat.id];
+if (topicDrawMode === "sequential") {
+var idx = topicSeqIndex[cat.id] || 0;
+if (idx >= pool.length) idx = 0;
+var promptSeq = pool[idx];
+topicSeqIndex[cat.id] = idx + 1;
+return { cat: cat, prompt: promptSeq};
+}
 if (!usedTopics[cat.id]) usedTopics[cat.id] = [];
-var avail = TOPICS[cat.id].filter(function(t){ return usedTopics[cat.id].indexOf(t) === -1;});
-if (!avail.length){ usedTopics[cat.id] = []; avail = TOPICS[cat.id].slice();}
+var avail = pool.filter(function(t){ return usedTopics[cat.id].indexOf(t) === -1;});
+if (!avail.length){ usedTopics[cat.id] = []; avail = pool.slice();}
 var prompt = pick(avail);
 usedTopics[cat.id].push(prompt);
 return { cat: cat, prompt: prompt};
@@ -286,6 +310,7 @@ moldy: { name:"發霉木瓜", tip:"發霉木瓜！特別重，落偏一點塔就
 
 function startGame(){
 usedTopics = {};
+topicSeqIndex = {};
 G = {
 players: [],
 turnIndex: 0,
@@ -1022,7 +1047,6 @@ return pt.t < pt.life;
 drawScene(time);
 }
 requestAnimationFrame(frame);
-})();
 
 // DualBear Games 黃金四要素說明彈窗與主持人引導輪播
 (() => {
@@ -1033,12 +1057,7 @@ requestAnimationFrame(frame);
   const guidePage = document.getElementById('guidePage');
   const prevBtn = document.getElementById('btnGuidePrev');
   const nextBtn = document.getElementById('btnGuideNext');
-  const guides = [
-    '「生命就像疊木瓜塔，有時候快一點（青木瓜）、有時候重一點（發霉木瓜），但只要找對節奏與彼此扶持，就能越疊越穩！」',
-    '「每一次放手都需要信任與專注。謝謝今天一起同樂的每一位夥伴，願我們在生活中也能成為彼此穩固的支撐！」',
-    '「就算木瓜塔倒了也沒關係，笑一笑再重新疊起來就好！人生的每次跌倒，都是下一次疊得更高的練習。」',
-    '「祝福大家今天帶走滿滿的歡笑與勇氣，在接下來的一週裡，心裡平穩、腳步踏實，天天都有好心情！」'
-  ];
+  const guides = HOST_GUIDES;
   let idx = 0;
   const renderGuide = () => {
     if (guideText) guideText.textContent = guides[idx];
@@ -1098,12 +1117,7 @@ requestAnimationFrame(frame);
   var prev = document.getElementById("btnRulesGuidePrev");
   var next = document.getElementById("btnRulesGuideNext");
   if (!card || !page || !prev || !next) return;
-  var guides = [
-    "「生命就像疊木瓜塔，有時候快一點（青木瓜）、有時候重一點（發霉木瓜），但只要找對節奏與彼此扶持，就能越疊越穩！」",
-    "「塔倒了沒關係，就像我們在生活中偶爾也會失手；重要的是大家一起笑著接住彼此，把壓力變成聊天的話題！」",
-    "「每個人擅長的節奏不同，有的穩、有的快。在團隊裡學會欣賞彼此的節奏，就能疊出比一個人更高的塔。」",
-    "「願我們今天在這裡的歡笑與分享，成為彼此生命中的祝福，帶著輕鬆與喜樂繼續往前走！」"
-  ];
+  var guides = HOST_GUIDES;
   var idx = 0;
   function render(){
     card.textContent = guides[idx];
@@ -1162,6 +1176,15 @@ requestAnimationFrame(frame);
     tPlayers.addEventListener("change", function(){ mPlayers.value = tPlayers.value; });
   }
 
+  var topicModeSel = document.getElementById("selectTopicMode");
+  if (topicModeSel) {
+    topicModeSel.value = topicDrawMode;
+    topicModeSel.addEventListener("change", function(){
+      topicDrawMode = topicModeSel.value;
+      try { localStorage.setItem(TOPIC_MODE_KEY, topicDrawMode); } catch (e) {}
+    });
+  }
+
   var mCat = document.getElementById("modalSelectCategory");
   var tCat = document.getElementById("selectStartCategory");
   if (mCat && tCat) {
@@ -1174,3 +1197,4 @@ requestAnimationFrame(frame);
     tCat.addEventListener("change", function(){ mCat.value = tCat.value; });
   }
 })();
+})(); // 主函式收尾：所有初始化程序共用同一層變數範圍，避免共用的 DOM 捷徑與遊戲狀態越界

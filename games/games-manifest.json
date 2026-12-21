@@ -106,5 +106,22 @@
     "version": "1.2.0",
     "entry": "index.html",
     "path": "games/catch-papaya/index.html"
+  },
+  {
+    "id": "papaya-stack",
+    "name": "木瓜疊疊塔 (Papaya Stack)",
+    "category": "平衡派對",
+    "description": "輪流把木瓜穩穩疊上高塔！小心手抖倒塔抽懲罰，考驗平衡感與心臟強度的派對互動遊戲！",
+    "tags": [
+      "平衡疊塔",
+      "多人輪流",
+      "倒塔懲罰"
+    ],
+    "minPlayers": 2,
+    "maxPlayers": 8,
+    "author": "DualBear Games",
+    "version": "1.0.0",
+    "entry": "index.html",
+    "path": "games/papaya-stack/index.html"
   }
 ]
