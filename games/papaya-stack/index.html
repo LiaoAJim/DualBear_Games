@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="color-scheme" content="light" />
+  <title>木瓜疊疊塔 - DualBear Games</title>
+  <meta name="description" content="輪流把木瓜穩穩疊上高塔！小心手抖倒塔抽懲罰，考驗平衡感與心臟強度的派對互動遊戲！" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=1.0.0">
+</head>
+<body>
+<body>
+
+<!-- character / background / prop art lives in assets/characters, assets/backgrounds, assets/props as standalone SVG files; replace a same-named file to swap art -->
+
+
+<header class="topbar">
+<div class="tb-left">
+<a class="tb-home" id="btn-home" href="https://www.838728.xyz/demo-games/" aria-label="回遊戲大廳"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>回大廳</a>
+<span class="tb-title">木瓜疊疊塔</span>
+<span class="tb-tag">破冰遊戲</span>
+</div>
+<nav class="tb-right" aria-label="遊戲功能">
+<button class="tb-btn" id="btn-sound" aria-pressed="true" aria-label="音效開關" title="音效開關"></button>
+<button class="tb-btn" id="btn-bank" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>題庫</button>
+<button class="tb-btn" id="btn-rules" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>規則</button>
+</nav>
+</header>
+
+<main class="wrap">
+
+<!-- ============ SETUP ============ -->
+<section id="screen-setup">
+<div class="top-ctrl-bar">
+<div class="top-ctrl-item">
+<label for="selectPlayerCount" class="top-ctrl-label">👥 人數：</label>
+<select class="top-ctrl-select" id="selectPlayerCount" aria-label="遊玩人數">
+<option value="2">2 人</option>
+<option value="3">3 人</option>
+<option value="4" selected>4 人</option>
+<option value="5">5 人</option>
+<option value="6">6 人</option>
+<option value="7">7 人</option>
+<option value="8">8 人</option>
+<option value="9">9 人</option>
+<option value="10">10 人</option>
+<option value="11">11 人</option>
+<option value="12">12 人</option>
+<option value="13">13 人</option>
+<option value="14">14 人</option>
+<option value="15">15 人</option>
+</select>
+</div>
+<div class="top-ctrl-item">
+<label for="selectDifficulty" class="top-ctrl-label">🔥 難度：</label>
+<select class="top-ctrl-select" id="selectDifficulty" aria-label="遊戲難度">
+<option value="1">Lv.1 樂齡/幼童</option>
+<option value="2">Lv.2 輕鬆暖場</option>
+<option value="3" selected>Lv.3 標準派對</option>
+<option value="4">Lv.4 進階挑戰</option>
+<option value="5">Lv.5 極限魔王</option>
+</select>
+</div>
+<div class="top-ctrl-item">
+<label for="selectStartCategory" class="top-ctrl-label">🎯 題庫：</label>
+<select class="top-ctrl-select" id="selectStartCategory" aria-label="話題卡出題分類"></select>
+</div>
+</div>
+<div class="hero">
+<div class="hero-art" aria-hidden="true">
+<img class="art-slot art-hero-char" src="assets/hero-koala.svg" alt="無尾熊">
+<img class="art-slot art-hero-stack" src="assets/hero-papaya-basket.svg" alt="木瓜疊疊塔">
+<img class="art-slot art-hero-char" src="assets/hero-bear.svg" alt="北極熊">
+</div>
+<h1>木瓜<span class="accent">疊疊塔</span></h1>
+<p>一支手機輪流傳，疊木瓜、聊話題。</p>
+</div>
+
+<div class="mt-18">
+<button class="btn-primary" id="btn-start">開始疊塔</button>
+</div>
+</section>
+
+<!-- ============ GAME ============ -->
+<section id="screen-game" hidden>
+<div class="hud">
+<div class="turn-badge" id="turn-badge">1</div>
+<div class="hud-main">
+<div class="hud-turn" id="hud-turn">輪到玩家 1</div>
+<div class="hud-sub" id="hud-sub">第 1 / 12 次落果</div>
+</div>
+<div class="hud-stats">
+<span>塔高 <b id="stat-height">0</b> 顆</span><span>最高紀錄 <b id="stat-record">0</b> 顆</span>
+</div>
+<button class="btn-quiet" id="btn-end">結束</button>
+</div>
+
+<div class="arena-box" id="arena-box">
+<canvas id="arena" aria-label="木瓜疊塔遊戲畫面，點一下讓木瓜落下"></canvas>
+<div class="wobble-bar">
+<span id="wobble-label">塔很穩</span>
+<div class="wobble-track"><div class="wobble-fill" id="wobble-fill"></div></div>
+</div>
+<div class="type-badge" id="type-badge">黃木瓜</div>
+
+<div class="overlay" id="overlay-pass" hidden>
+<div class="overlay-card">
+<p class="kicker">傳手機時間</p>
+<h2 id="pass-title">輪到玩家 1</h2>
+<p id="pass-text">把手機傳給玩家 1，其他人一起屏息盯著那顆木瓜。</p>
+<span class="papaya-tip" id="pass-tip">這次是黃木瓜</span><br>
+<button class="btn-block" id="btn-ready">我是玩家 1，開始擺盪</button>
+</div>
+</div>
+
+</div>
+
+<button class="drop-btn" id="btn-drop" disabled>落 下 ！</button>
+<p class="drop-hint">也可以直接點畫面落下。落點越正，塔越穩。</p>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="screen-results" hidden>
+<div class="results-head">
+<div aria-hidden="true" class="result-art-row">
+<img class="art-slot art-result-char" src="assets/hero-koala.svg" alt="無尾熊">
+<img class="art-slot art-result-stack" src="assets/hero-papaya-basket.svg" alt="木瓜疊疊塔">
+<img class="art-slot art-result-char" src="assets/hero-bear.svg" alt="北極熊">
+</div>
+<h2>疊塔結算</h2>
+<p id="results-sub"></p>
+</div>
+
+<div class="awards" id="awards"></div>
+
+<div class="card">
+<p class="field-label">每位玩家的成績</p>
+<div class="table-scroll-x">
+<table class="score">
+<thead>
+<tr><th>玩家</th><th>疊成功</th><th>弄倒</th><th>完美落點</th><th>平均偏差</th></tr>
+</thead>
+<tbody id="score-body"></tbody>
+</table>
+</div>
+</div>
+
+<div class="result-btns">
+<button class="btn-ghost" id="btn-again-settings">換設定</button>
+<button class="btn-primary btn-again-sm" id="btn-again">再疊一局</button>
+</div>
+
+<p class="closing-quote">「一顆一顆疊，日子一寸一寸甜。」</p>
+</section>
+
+</main>
+
+<div class="modal-backdrop" id="modal-bank" hidden>
+<div class="modal modal-bank-wide" role="dialog" aria-modal="true" aria-labelledby="bank-title">
+<div class="modal-head">
+<h2 id="bank-title">⚙️ 題庫設定與管理中心 <span class="count" id="bank-count"></span></h2>
+<button class="modal-close" data-close aria-label="關閉題庫">✕</button>
+</div>
+<div class="modal-body">
+<div class="bank-tabs" role="tablist">
+<button type="button" class="bank-tab-btn active" data-bank-tab="tabBankMode" role="tab">🎲 模式</button>
+<button type="button" class="bank-tab-btn" data-bank-tab="tabBankList" role="tab">📋 題庫</button>
+</div>
+
+<div class="bank-tab-pane active" id="tabBankMode">
+<div class="bank-mode-form">
+<label class="bank-filter-label" for="modalSelectDifficulty">🔥 遊戲難度（5 級）：</label>
+<select class="bank-filter-select" id="modalSelectDifficulty">
+<option value="1">Lv.1 樂齡/幼童（超慢好接）</option>
+<option value="2">Lv.2 輕鬆暖場（慢速）</option>
+<option value="3">Lv.3 標準派對（預設）</option>
+<option value="4">Lv.4 進階挑戰（快速）</option>
+<option value="5">Lv.5 極限魔王（超快）</option>
+</select>
+<label class="bank-filter-label" for="modalSelectPlayerCount">👥 遊玩人數（2–15 人）：</label>
+<select class="bank-filter-select" id="modalSelectPlayerCount"></select>
+<label class="bank-filter-label" for="modalSelectCategory">🎯 話題卡出題分類：</label>
+<select class="bank-filter-select" id="modalSelectCategory"></select>
+</div>
+</div>
+
+<div class="bank-tab-pane" id="tabBankList" hidden>
+<div class="bank-toolbar">
+<div class="bank-toolbar-btns">
+<button type="button" class="btn-bank-tool" id="btnCheckAll">全選</button>
+<button type="button" class="btn-bank-tool" id="btnUncheckAll">全部取消</button>
+<button type="button" class="btn-bank-tool" id="btnResetBank">重設題庫</button>
+<button type="button" class="btn-bank-tool btn-bank-accent" id="btnToggleAdd">＋新增</button>
+<button type="button" class="btn-bank-tool" id="btnToggleIO">匯出/匯入</button>
+</div>
+<div class="bank-filter-row">
+<label for="selectCategoryFilter" class="bank-filter-label">分類：</label>
+<select class="bank-filter-select" id="selectCategoryFilter"></select>
+<span class="bank-checked-stat">已勾選 <b id="bankCheckedCount">0</b> 題</span>
+</div>
+</div>
+
+<div class="bank-subpanel" id="panelAddTopic" hidden>
+<div class="bank-add-form">
+<select class="bank-filter-select" id="newTopicCategory">
+<option value="輕鬆破冰">輕鬆破冰</option>
+<option value="爆笑腦洞">爆笑腦洞</option>
+<option value="生活趣事">生活趣事</option>
+<option value="靈魂深聊">靈魂深聊</option>
+<option value="趣味任務">趣味任務</option>
+<option value="團契聖經">團契聖經</option>
+</select>
+<input type="text" class="bank-input" id="newTopicInput" placeholder="輸入新的破冰話題..." maxlength="120">
+<button type="button" class="btn-bank-tool btn-bank-accent" id="btnAddTopic">加入</button>
+</div>
+</div>
+
+<div class="bank-subpanel" id="panelIOTopic" hidden>
+<div class="bank-io-btns">
+<input type="file" id="ioFileInput" accept=".txt,text/plain" hidden>
+<button type="button" class="btn-bank-tool" id="btnExportBank">匯出 TXT</button>
+<button type="button" class="btn-bank-tool btn-bank-accent" id="btnChooseTxt">匯入 TXT</button>
+</div>
+</div>
+
+<div class="bank-table-wrap">
+<table class="bank-table">
+<thead>
+<tr>
+<th class="col-idx">#</th>
+<th class="col-chk">選</th>
+<th class="col-cat">分類</th>
+<th>題目內容</th>
+<th class="col-op">操作</th>
+</tr>
+</thead>
+<tbody id="bank-list"></tbody>
+</table>
+</div>
+<p class="modal-note">塔倒的人抽一張話題卡大聲回答，大家可以追問一句。開始畫面選的分類，就是抽卡的分類。</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="modal-backdrop" id="modal-rules" hidden>
+<div class="modal modal-rules-wide" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+<div class="modal-head">
+<h2 id="rules-title">📖 遊戲玩法與主持人收尾引導</h2>
+<button class="modal-close" data-close aria-label="關閉規則">✕</button>
+</div>
+<div class="modal-body">
+  <section class="help-sec">
+    <h3>🎯 1. 基礎破冰流程（無壓力三步驟）</h3>
+    <ol>
+      <li><b>選擇人數與題庫</b>：於主畫面選擇 2–15 人與話題分類，點擊「開始疊塔」。</li>
+      <li><b>輪流傳手機疊木瓜</b>：看準上方擺盪時機點擊畫面或「落下！」，讓木瓜穩穩疊上高塔。</li>
+      <li><b>倒塔抽話題卡</b>：誰讓木瓜塔倒塌，就抽一張破冰話題卡大聲回答，大家可以追問一句！</li>
+    </ol>
+  </section>
+  <section class="help-sec">
+    <h3>🏆 2. 聚會計分玩法（可選競賽模式）</h3>
+    <ul>
+      <li><b>生存懲罰制（推薦）</b>：倒塔者即為本局焦點，直接回答話題卡或接受指定大冒險。</li>
+      <li><b>疊塔王挑戰賽</b>：記錄大家疊出的最高層數與完美落點，結束時看結算頒發稱號！</li>
+    </ul>
+  </section>
+  <section class="help-sec">
+    <h3>⚡ 3. 遊戲專屬懲罰與特權（木瓜特性）</h3>
+    <div class="rules-papaya-list">
+      <div class="rules-papaya-item">
+        <img src="assets/papaya-yellow.svg" alt="黃木瓜" class="rules-papaya-icon">
+        <span><b>黃木瓜</b>：最常見，穩穩的標準節奏。</span>
+      </div>
+      <div class="rules-papaya-item">
+        <img src="assets/papaya-green.svg" alt="青木瓜" class="rules-papaya-icon">
+        <span><b>青木瓜</b>：輕一點，但左右擺得快一點。</span>
+      </div>
+      <div class="rules-papaya-item">
+        <img src="assets/papaya-moldy.svg" alt="發霉木瓜" class="rules-papaya-icon">
+        <span><b>發霉木瓜</b>：特別重，落偏一點塔就大晃！</span>
+      </div>
+    </div>
+    <ul>
+      <li><b>倒塔懲罰</b>：現場模仿「發霉木瓜」晃動 5 秒，並大聲回答抽到的話題卡。</li>
+      <li><b>疊塔王特權</b>：疊出最高紀錄的玩家，可指定下一位玩家單腳站立放木瓜！</li>
+    </ul>
+  </section>
+  <section class="help-sec">
+    <h3>✝️ 4. 主持人引導專區（結語輪播卡片）</h3>
+    <div class="guide-card" id="rulesGuideCardText">「生命就像疊木瓜塔，有時候快一點（青木瓜）、有時候重一點（發霉木瓜），但只要找對節奏與彼此扶持，就能越疊越穩！」</div>
+    <div class="guide-nav">
+      <button type="button" class="btn-guide" id="btnRulesGuidePrev">◀ 上一篇</button>
+      <span id="rulesGuidePage">1 / 4</span>
+      <button type="button" class="btn-guide" id="btnRulesGuideNext">下一篇 ▶</button>
+    </div>
+  </section>
+</div>
+</div>
+</div>
+
+<!-- koala quip pause modal: game freezes while this is open; on topple it also carries the topic card -->
+<div class="modal-backdrop" id="modal-quip" hidden>
+<div class="modal quip-modal" role="dialog" aria-modal="true" aria-labelledby="quip-who">
+<div class="quip-head">
+<img class="quip-avatar" src="assets/hero-koala.svg" alt="" aria-hidden="true">
+<span class="who" id="quip-who"><span class="who-sub">無尾熊主持人</span><span class="who-main">吐槽</span></span>
+</div>
+<p class="quip-text" id="quip-text"></p>
+<div class="quip-topic" id="quip-topic" hidden>
+<p class="cat-label"><span id="card-cat">輕鬆破冰</span>｜<span id="card-who">玩家 1</span> 先回答話題再繼續：</p>
+<p class="prompt" id="card-prompt"></p>
+</div>
+<div class="quip-btns">
+<button class="btn-swap" id="btn-swap-topic" hidden>換一題</button>
+<button class="btn-continue" id="btn-quip-continue">繼續！</button>
+</div>
+</div>
+</div>
+
+  <div class="help-backdrop" id="modalHelp" hidden role="dialog" aria-modal="true" aria-labelledby="modalHelpTitle">
+    <div class="help-dialog">
+      <div class="help-header">
+        <h2 id="modalHelpTitle">📖 規則說明與主持人引導</h2>
+        <button class="help-close" id="btnCloseHelp" type="button" aria-label="關閉">✕</button>
+      </div>
+      <div class="help-body">
+        <section class="help-sec">
+          <h3>🎯 1. 基礎破冰流程</h3>
+          <ol>
+            <li>選擇遊玩人數（2–8 人）與難度，點擊「開始疊塔」。</li>
+            <li>輪到誰的回合，看準吊鉤擺動時機點擊「放木瓜！」讓木瓜穩穩疊上高塔。</li>
+            <li>每疊成功一顆換下一位；誰讓木瓜塔倒塌就由該玩家接受懲罰！</li>
+          </ol>
+        </section>
+        <section class="help-sec">
+          <h3>🏆 2. 聚會計分玩法</h3>
+          <ul>
+            <li><b>生存懲罰制（推薦）</b>：倒塔者即為本局輸家，直接抽懲罰或接受大家指定大冒險。</li>
+            <li><b>高塔挑戰賽</b>：分組輪流挑戰，記錄各組疊出的最高層數，層數最低組別請喝飲料。</li>
+          </ul>
+        </section>
+        <section class="help-sec">
+          <h3>⚡ 3. 專屬懲罰與特權</h3>
+          <ul>
+            <li><b>倒塔懲罰</b>：現場模仿「發霉木瓜」晃動 5 秒，或分享一件最近讓你差點崩潰的糗事。</li>
+            <li><b>疊塔王特權</b>：疊出最高紀錄的玩家，可指定下一局任一位玩家必須單腳站立放木瓜！</li>
+          </ul>
+        </section>
+        <section class="help-sec">
+          <h3>✝️ 4. 主持人引導專區</h3>
+          <div class="guide-card" id="guideCardText">「生命就像疊木瓜塔，有時候快一點（青木瓜）、有時候重一點（發霉木瓜），但只要找對節奏與彼此扶持，就能越疊越穩！」</div>
+          <div class="guide-nav">
+            <button type="button" class="btn-guide" id="btnGuidePrev">◀ 上一篇</button>
+            <span id="guidePage">1 / 4</span>
+            <button type="button" class="btn-guide" id="btnGuideNext">下一篇 ▶</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="js/app.js?v=1.0.0"></script>
+</body>
+</html>
