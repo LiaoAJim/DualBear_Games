@@ -354,7 +354,6 @@ G.phase = "pass";
 var p = currentPlayer();
 var info = TYPE_INFO[G.papayaType];
 $("pass-title").textContent = "輪到玩家 " + p.n;
-$("pass-text").textContent = "把手機傳給玩家 " + p.n + "，其他人一起屏息盯著那顆木瓜。";
 var tip = $("pass-tip");
 tip.textContent = info.tip;
 tip.className = "papaya-tip" + (G.papayaType==="moldy"? " moldy": "");
