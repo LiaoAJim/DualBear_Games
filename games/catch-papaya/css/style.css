@@ -863,3 +863,15 @@ img.bg { width: 100%; height: 100%; object-fit: cover; }
   .hint, .hud .cell.time.low .value { animation: none; }
   .stage.shake, .player.bounce svg, .player.hurt svg { animation: none; }
 }
+
+/* ---- 手機版 100dvh 彈性鎖屏保護 ---- */
+@media (max-width: 640px) {
+  html, body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .app-shell {
+    height: 100dvh;
+    min-height: 0;
+  }
+}
