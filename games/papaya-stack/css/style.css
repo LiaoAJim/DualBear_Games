@@ -313,7 +313,7 @@ border:1.5px solid rgba(242,179,61,.55); border-radius:16px;
 background:rgba(0,0,0,.22); padding:18px 16px; margin-top:18px;
 }
 .quip-topic>.cat-label{
-margin:0 0 10px; color:var(--yellow); font-weight:900; font-size:18px; line-height:1.55; letter-spacing:.04em;
+margin:0 0 10px; color:#B45309; font-weight:900; font-size:18px; line-height:1.55; letter-spacing:.04em;
 }
 .quip-topic>.prompt{ margin:0; font-size:28px; font-weight:900; line-height:1.6; color:var(--ink);}
 .quip-btns{ display:flex; gap:12px; margin-top:20px;}
