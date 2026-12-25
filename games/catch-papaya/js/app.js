@@ -239,7 +239,12 @@ class CatchPapayaApp {
       selectGameMode.addEventListener('change', e => {
         const prevMode = this.playMode;
         this.playMode = e.target.value;
-        if (this.running) {
+        // 同步舊版模式按鈕狀態（若存在）
+        if (this.modePkBtn && this.modeBlindBtn) {
+          this.modePkBtn.classList.toggle('active', this.playMode === 'pk');
+          this.modeBlindBtn.classList.toggle('active', this.playMode === 'blind');
+        }
+        if (this.mode === 'playing' || this.mode === 'paused') {
           this.blindBanner.hidden = this.playMode !== 'blind';
           if (this.blindDirHints) this.blindDirHints.hidden = this.playMode !== 'blind';
           if (prevMode !== this.playMode && Array.isArray(this.items)) {
@@ -250,16 +255,23 @@ class CatchPapayaApp {
       });
     }
     if (this.modePkBtn && this.modeBlindBtn) {
-      this.modePkBtn.addEventListener('click', () => {
-        this.playMode = 'pk';
-        this.modePkBtn.classList.add('active');
-        this.modeBlindBtn.classList.remove('active');
-      });
-      this.modeBlindBtn.addEventListener('click', () => {
-        this.playMode = 'blind';
-        this.modeBlindBtn.classList.add('active');
-        this.modePkBtn.classList.remove('active');
-      });
+      const applyPlayMode = (nextMode) => {
+        const prevMode = this.playMode;
+        this.playMode = nextMode;
+        this.modePkBtn.classList.toggle('active', this.playMode === 'pk');
+        this.modeBlindBtn.classList.toggle('active', this.playMode === 'blind');
+        if (selectGameMode) selectGameMode.value = this.playMode;
+        if (this.mode === 'playing' || this.mode === 'paused') {
+          this.blindBanner.hidden = this.playMode !== 'blind';
+          if (this.blindDirHints) this.blindDirHints.hidden = this.playMode !== 'blind';
+          if (prevMode !== this.playMode && Array.isArray(this.items)) {
+            const factor = this.playMode === 'blind' ? 0.65 : (1 / 0.65);
+            this.items.forEach(it => { if (typeof it.vy === 'number') it.vy *= factor; });
+          }
+        }
+      };
+      this.modePkBtn.addEventListener('click', () => applyPlayMode('pk'));
+      this.modeBlindBtn.addEventListener('click', () => applyPlayMode('blind'));
     }
 
     // 規則設定變更
