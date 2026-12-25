@@ -1020,3 +1020,19 @@ body {
 #rulesGuideCardText {
   white-space: pre-line;
 }
+
+/* ---- 手機版首屏緊湊排版（確保「開始疊塔」按鈕不被底部網址列擋住） ---- */
+@media (max-width: 640px) {
+  .wrap { padding: 10px 12px 12px; }
+  #screen-setup { padding: 6px 0 14px; gap: 10px; }
+  .top-ctrl-bar { gap: 6px 10px; margin-bottom: 2px; }
+  .top-ctrl-label { font-size: 13px; }
+  .top-ctrl-select { padding: 4px 8px; font-size: 13px; }
+  #screen-setup .hero { padding: 4px 0; }
+  .hero-art { padding: 8px 14px; margin-bottom: 4px; gap: 6px; }
+  .art-hero-char { width: 84px; height: 84px; }
+  .art-hero-stack { width: 108px; }
+  .hero h1 { font-size: 36px; margin: 2px 0 4px; }
+  .hero p { font-size: 15px; margin: 0; }
+  .mt-18 { margin-top: 6px; }
+}
