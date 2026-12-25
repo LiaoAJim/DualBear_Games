@@ -1,12 +1,31 @@
 ﻿# 交接歷史紀錄 (Handover Log)
 ---
 
+## 2026-12-25 - 《木瓜疊疊塔》滿屏修正與全站彈窗標題統一
+
+### 1. 本次處理
+- **《木瓜疊疊塔》底部滿屏修正**：
+  - 根因：`body` 下 `main.wrap` 僅靠 `flex: 1` 受內部內容高度限制（約 528px），未能撐滿剩餘視口（707px - 69px），且 `.drop-hint` 佔據底部空間。
+  - 解法：`main.wrap` 改用 `position: absolute; top: 69px; bottom: 0; left: 0; right: 0;`，`canvas#arena` 改為 `position: absolute; inset: 0; width: 100%; height: 100%;`，並隱藏 `.drop-hint`（`style.css?v=1.0.8`）。
+- **全站彈窗標題統一**：
+  - 規則視窗標題統一為「📖 規則與計分說明」（5 款遊戲）。
+  - 題庫視窗標題統一為「⚙️ 模式設定與題庫管理」（全部 6 款遊戲）。
+- **《木瓜接接樂》模式設定去重與排版**：
+  - 移除題庫視窗內重複的 `#selectPlayCategory`（保留主畫面 `#selectStartCategory`），並將「🎲 話題卡出題方式」併入 `.form-row` 形成 `2 × 2` 對稱雙欄。
+
+### 2. 驗證
+- **[🟢 PASS]** 已於瀏覽器實測確認底部延伸與彈窗排版。
+
+---
+
 ## 2026-12-25 - 《木瓜接木瓜》黑暗模式即時切換同步修復（待提交審核）
 
 ### 1. 本次處理
 - 分支：ix/catch-papaya-blind-mode（自 main 切出；未合併、未提交）。
 - 問題：遊戲進行中切換「同桌接木瓜PK / 閉眼大揮官」時，lindBanner / lindDirHints / 落下速度未同步。
-- 根因：selectGameMode change 監聽使用 if (this.running)，但 CatchPapayaApp 狀態機只有 	his.mode（eady/playing/paused/ended），無 unning 屬性，導致條件永不成立。
+- 根因：selectGameMode change 監聽使用 if (this.running)，但 CatchPapayaApp 狀態機只有 	his.mode（
+eady/playing/paused/ended），無 
+unning 屬性，導致條件永不成立。
 - 修復（微創）：
   - games/catch-papaya/js/app.js：切換條件改為 	his.mode === 'playing' || this.mode === 'paused'；即時同步 lindBanner.hidden、lindDirHints.hidden；模式變更時依比例縮放場上既有木瓜 y（閉眼 *0.65、還原 *1/0.65）；舊版 modePkBtn/modeBlindBtn（若存在）改走同一套 pplyPlayMode() 並同步 select。
   - games/catch-papaya/index.html：快取破壞 js/app.js?v=2.0.0 -> =2.0.1。
@@ -19,7 +38,8 @@ ode --check games/catch-papaya/js/app.js：PASS。
 
 ### 3. 問題復盤（RAG 候選）
 - 問題：模式切換 UI/速度不同步。
-- 根因：狀態旗標命名不一致（監聽用 unning，實際狀態機用 mode）。
+- 根因：狀態旗標命名不一致（監聽用 
+unning，實際狀態機用 mode）。
 - 解法：以實際狀態機（mode）為唯一判斷來源；新增即時切換時同步 UI + 既有實體速度倍率；避免雙旗標漂移。
 
 ### 4. 下一棒

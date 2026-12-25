@@ -179,7 +179,7 @@ var DROPS_PER_PLAYER = 3;
 var screenSetup = $("screen-setup"), screenGame = $("screen-game"), screenResults = $("screen-results");
 var canvas = $("arena"), ctx = canvas.getContext("2d");
 var overlayPass = $("overlay-pass"), modalQuip = $("modal-quip");
-var btnDrop = $("btn-drop");
+// 放下木瓜改為直接點畫面觸發（不使用按鈕）
 
 /* ---------------- setup state ---------------- */
 var playerCount = 4;
@@ -351,7 +351,6 @@ function currentPlayer(){ return G.players[G.turnIndex % playerCount];}
 function beginTurn(){
 G.papayaType = newPapayaType();
 G.phase = "pass";
-btnDrop.disabled = true;
 var p = currentPlayer();
 var info = TYPE_INFO[G.papayaType];
 $("pass-title").textContent = "輪到玩家 " + p.n;
@@ -367,6 +366,8 @@ updateHud();
 
 function updateHud(){
 var p = currentPlayer();
+var hint = $("drop-hint");
+if (hint) hint.hidden = (G.phase !== "swing");
 var badge = $("turn-badge");
 badge.textContent = p.n;
 badge.style.background = PLAYER_COLORS[p.n-1];
@@ -432,20 +433,16 @@ $("btn-ready").addEventListener("click", function(){
 if (!G || G.phase!== "pass") return;
 overlayPass.hidden = true;
 G.phase = "swing";
-btnDrop.disabled = false;
-btnDrop.focus({ preventScroll:true});
 });
 
 function drop(){
 if (!G || G.phase!== "swing") return;
 G.phase = "drop";
-btnDrop.disabled = true;
 G.dropX = swingX();
 G.dropY = swingY();
 G.dropVy = 0;
 sfx("drop");
 }
-btnDrop.addEventListener("click", drop);
 canvas.addEventListener("pointerdown", function(e){ e.preventDefault(); drop();});
 
 $("btn-quip-continue").addEventListener("click", function(){
@@ -660,7 +657,7 @@ var files = {
 bg: "assets/純背景.svg",
 vine: "assets/藤蔓.svg",
 ground: "assets/底部綠色草坡地面.svg",
-branch: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgOTAiIHdpZHRoPSI2MDAiIGhlaWdodD0iOTAiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIHNsaWNlIj4KICA8IS0tIOaoueaene+8iOmBiuaIsueVq+mdouS4iue3o++8jOacqOeTnOW+numAmeijoeWeguS4i++8ie+8muaPm+WcluaZguimhuiTi+atpOaqlOWNs+WPr++8jOS7pSBjb3ZlciDnva7kuK3loavmu7/kuIrnt6Pmqavmop3jgIHoh6rli5Xoo4HliIfjgIIKICAgICAgIOW7uuitsOaWsOWclueUqOWvrOaJgeavlOS+i++8iOe0hCA2MDA6OTDvvInvvIzmnp3mop3ntITlnKjlnJbpq5ggMi8zIOiZleOAgiAtLT4KICA8cGF0aCBkPSJNLTEwIDYyIFEzMDAgNzggNjEwIDU4IiBmaWxsPSJub25lIiBzdHJva2U9IiM1QzNEMjQiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxnIGZpbGw9IiMzRjZCMkUiPgogICAgPGVsbGlwc2UgY3g9IjQwIiBjeT0iNTYiIHJ4PSIxNSIgcnk9IjciIHRyYW5zZm9ybT0icm90YXRlKDM0IDQwIDU2KSIvPgogICAgPGVsbGlwc2UgY3g9IjExMCIgY3k9IjY2IiByeD0iMTUiIHJ5PSI3IiB0cmFuc2Zvcm09InJvdGF0ZSgzNCAxMTAgNjYpIi8+CiAgICA8ZWxsaXBzZSBjeD0iNDkwIiBjeT0iNjQiIHJ4PSIxNSIgcnk9IjciIHRyYW5zZm9ybT0icm90YXRlKDM0IDQ5MCA2NCkiLz4KICAgIDxlbGxpcHNlIGN4PSI1NTgiIGN5PSI1NCIgcng9IjE1IiByeT0iNyIgdHJhbnNmb3JtPSJyb3RhdGUoMzQgNTU4IDU0KSIvPgogICAgPGVsbGlwc2UgY3g9IjIzMCIgY3k9IjcwIiByeD0iMTUiIHJ5PSI3IiB0cmFuc2Zvcm09InJvdGF0ZSgzNCAyMzAgNzApIi8+CiAgICA8ZWxsaXBzZSBjeD0iMzc2IiBjeT0iNjgiIHJ4PSIxNSIgcnk9IjciIHRyYW5zZm9ybT0icm90YXRlKDM0IDM3NiA2OCkiLz4KICA8L2c+Cjwvc3ZnPgo=",
+
 crate: "assets/basket.svg",
 bear: "assets/北極熊_扶.svg",
 bearAlarmed: "assets/北極熊_嚇.svg",
@@ -806,8 +803,6 @@ ctx.fillStyle = pt.color; ctx.fill();
 ctx.globalAlpha = 1;
 }
 
-// branch prop (data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2MDAgOTAiIHdpZHRoPSI2MDAiIGhlaWdodD0iOTAiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIHNsaWNlIj4KICA8IS0tIOaoueaene+8iOmBiuaIsueVq+mdouS4iue3o++8jOacqOeTnOW+numAmeijoeWeguS4i++8ie+8muaPm+WcluaZguimhuiTi+atpOaqlOWNs+WPr++8jOS7pSBjb3ZlciDnva7kuK3loavmu7/kuIrnt6Pmqavmop3jgIHoh6rli5Xoo4HliIfjgIIKICAgICAgIOW7uuitsOaWsOWclueUqOWvrOaJgeavlOS+i++8iOe0hCA2MDA6OTDvvInvvIzmnp3mop3ntITlnKjlnJbpq5ggMi8zIOiZleOAgiAtLT4KICA8cGF0aCBkPSJNLTEwIDYyIFEzMDAgNzggNjEwIDU4IiBmaWxsPSJub25lIiBzdHJva2U9IiM1QzNEMjQiIHN0cm9rZS13aWR0aD0iMTEiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxnIGZpbGw9IiMzRjZCMkUiPgogICAgPGVsbGlwc2UgY3g9IjQwIiBjeT0iNTYiIHJ4PSIxNSIgcnk9IjciIHRyYW5zZm9ybT0icm90YXRlKDM0IDQwIDU2KSIvPgogICAgPGVsbGlwc2UgY3g9IjExMCIgY3k9IjY2IiByeD0iMTUiIHJ5PSI3IiB0cmFuc2Zvcm09InJvdGF0ZSgzNCAxMTAgNjYpIi8+CiAgICA8ZWxsaXBzZSBjeD0iNDkwIiBjeT0iNjQiIHJ4PSIxNSIgcnk9IjciIHRyYW5zZm9ybT0icm90YXRlKDM0IDQ5MCA2NCkiLz4KICAgIDxlbGxpcHNlIGN4PSI1NTgiIGN5PSI1NCIgcng9IjE1IiByeT0iNyIgdHJhbnNmb3JtPSJyb3RhdGUoMzQgNTU4IDU0KSIvPgogICAgPGVsbGlwc2UgY3g9IjIzMCIgY3k9IjcwIiByeD0iMTUiIHJ5PSI3IiB0cmFuc2Zvcm09InJvdGF0ZSgzNCAyMzAgNzApIi8+CiAgICA8ZWxsaXBzZSBjeD0iMzc2IiBjeT0iNjgiIHJ4PSIxNSIgcnk9IjciIHRyYW5zZm9ybT0icm90YXRlKDM0IDM3NiA2OCkiLz4KICA8L2c+Cjwvc3ZnPgo=) across the top, cover + centered
-drawCover(ART.branch, 0, 0, W, 92);
 ctx.restore();
 }
 

@@ -5,11 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - 2026-12-25
+
+### Fixed & Changed
+- 📐 **修復《木瓜疊疊塔》底部未延伸至視口問題**（`games/papaya-stack/`）：
+  - `main.wrap` 改採 `position: absolute; top: 69px; bottom: 0; left: 0; right: 0;` 撐滿剩餘視口高度，`canvas#arena` 改為 `position: absolute; inset: 0; width: 100%; height: 100%;`，並隱藏 `.drop-hint`；快取破壞 `style.css?v=1.0.8`。
+- 🏷️ **全站彈窗標題統一**：
+  - 規則視窗標題統一為「📖 規則與計分說明」（`papaya-stack`、`catch-papaya`、`pass-the-bomb`、`charades-and-draw`、`who-is-the-undercover`）。
+  - 全部 6 款遊戲題庫視窗標題統一為「⚙️ 模式設定與題庫管理」。
+- 🎨 **《木瓜接接樂》模式設定去重與雙欄對稱美化**（`games/catch-papaya/`）：
+  - 移除題庫視窗內與主畫面重複的 `#selectPlayCategory` 及相關 JS 同步邏輯，並將「🎲 話題卡出題方式」併入 `.form-row` 形成 `2 × 2` 對稱排版。
+
 ## [Unreleased] - 2026-12-21
 
 ### Fixed
 - 🐛 **修復《木瓜接木瓜》遊戲進行中切換模式未同步**（games/catch-papaya/，分支 ix/catch-papaya-blind-mode，待提交審核）：
-  - 根因：selectGameMode 切換監聽使用不存在的 	his.running 判斷，但狀態機實際為 	his.mode（eady/playing/paused/ended），導致進行中/暫停中切換無效。
+  - 根因：selectGameMode 切換監聽使用不存在的 	his.running 判斷，但狀態機實際為 	his.mode（
+eady/playing/paused/ended），導致進行中/暫停中切換無效。
   - 修復：切換條件改為 	his.mode === 'playing' || this.mode === 'paused'，即時同步 lindBanner、lindDirHints 顯示/隱藏，並依模式縮放場上既有木瓜 y（閉眼 *0.65，切回 *1/0.65）。
   - 舊版 modePkBtn/modeBlindBtn（若存在）改走同一套套用邏輯並同步 select 值；index.html 快取破壞 js/app.js?v=2.0.0 -> =2.0.1。
   - 驗證：

@@ -167,7 +167,6 @@ class CatchPapayaApp {
     this.selectDuration = document.getElementById('selectDuration');
     this.selectLives = document.getElementById('selectLives');
     this.selectTriggerEvery = document.getElementById('selectTriggerEvery');
-    this.selectPlayCategory = document.getElementById('selectPlayCategory');
     this.selectStartCategory = document.getElementById('selectStartCategory');
     this.selectTopicMode = document.getElementById('selectTopicMode');
     this.bankCount = document.getElementById('bankCount');
@@ -292,16 +291,9 @@ class CatchPapayaApp {
       this.saveSettings();
       this.syncSettingsUI();
     });
-    this.selectPlayCategory.addEventListener('change', e => {
-      this.settings.category = e.target.value;
-      if (this.selectStartCategory) this.selectStartCategory.value = e.target.value;
-      this.saveSettings();
-      this.syncSettingsUI();
-    });
     if (this.selectStartCategory) {
       this.selectStartCategory.addEventListener('change', e => {
         this.settings.category = e.target.value;
-        this.selectPlayCategory.value = e.target.value;
         this.saveSettings();
         this.syncSettingsUI();
       });
@@ -935,9 +927,7 @@ class CatchPapayaApp {
       filterHtml += `<option value="${c}">${c} (${cnt} 題)</option>`;
     });
 
-    this.selectPlayCategory.innerHTML = playHtml;
-    this.selectPlayCategory.value = cats.includes(this.settings.category) ? this.settings.category : 'ALL';
-    this.settings.category = this.selectPlayCategory.value;
+    this.settings.category = cats.includes(this.settings.category) ? this.settings.category : 'ALL';
     if (this.selectStartCategory) {
       this.selectStartCategory.innerHTML = playHtml;
       this.selectStartCategory.value = this.settings.category;
