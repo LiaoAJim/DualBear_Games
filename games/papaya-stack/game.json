@@ -1,7 +1,7 @@
 {
   "id": "papaya-stack",
   "name": "木瓜疊疊塔 (Papaya Stack)",
-  "category": "平衡派對",
+  "category": "木瓜派對",
   "players": "2-15 人",
   "description": "輪流把木瓜穩穩疊上高塔！小心手抖倒塔抽懲罰，考驗平衡感與心臟強度的派對互動遊戲！",
   "icon": "<svg viewBox='0 0 64 64' width='36' height='36' xmlns='http://www.w3.org/2000/svg'><rect x='14' y='46' width='36' height='10' rx='5' fill='#f59e0b' stroke='#78350f' stroke-width='2'/><rect x='18' y='34' width='28' height='10' rx='5' fill='#84cc16' stroke='#365314' stroke-width='2'/><rect x='20' y='22' width='24' height='10' rx='5' fill='#fbbf24' stroke='#78350f' stroke-width='2'/><circle cx='32' cy='14' r='6' fill='#f97316' stroke='#7c2d12' stroke-width='2'/></svg>",
