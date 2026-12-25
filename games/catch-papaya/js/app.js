@@ -237,7 +237,16 @@ class CatchPapayaApp {
     if (selectGameMode) {
       selectGameMode.value = this.playMode || 'pk';
       selectGameMode.addEventListener('change', e => {
+        const prevMode = this.playMode;
         this.playMode = e.target.value;
+        if (this.running) {
+          this.blindBanner.hidden = this.playMode !== 'blind';
+          if (this.blindDirHints) this.blindDirHints.hidden = this.playMode !== 'blind';
+          if (prevMode !== this.playMode && Array.isArray(this.items)) {
+            const factor = this.playMode === 'blind' ? 0.65 : (1 / 0.65);
+            this.items.forEach(it => { if (typeof it.vy === 'number') it.vy *= factor; });
+          }
+        }
       });
     }
     if (this.modePkBtn && this.modeBlindBtn) {
