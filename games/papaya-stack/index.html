@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=1.0.2">
+  <link rel="stylesheet" href="css/style.css?v=1.0.8">
 </head>
 <body>
 <body>
@@ -19,7 +19,7 @@
 
 <header class="topbar">
 <div class="tb-left">
-<a class="tb-home" id="btn-home" href="https://www.838728.xyz/demo-games/" aria-label="回遊戲大廳"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>回大廳</a>
+<a class="tb-home" id="btn-home" href="../../index.html" aria-label="回大廳"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>回大廳</a>
 <span class="tb-title">木瓜疊疊塔</span>
 <span class="tb-tag">破冰遊戲</span>
 </div>
@@ -118,8 +118,7 @@
 
 </div>
 
-<button class="drop-btn" id="btn-drop" disabled>落 下 ！</button>
-<p class="drop-hint">也可以直接點畫面落下。落點越正，塔越穩。</p>
+<p class="drop-hint" id="drop-hint">直接點遊戲畫面，木瓜就會落下。落點越準，塔越穩。</p>
 </section>
 
 <!-- ============ RESULTS ============ -->
@@ -160,7 +159,7 @@
 <div class="modal-backdrop" id="modal-bank" hidden>
 <div class="modal modal-bank-wide" role="dialog" aria-modal="true" aria-labelledby="bank-title">
 <div class="modal-head">
-<h2 id="bank-title">⚙️ 題庫設定與管理中心 <span class="count" id="bank-count"></span></h2>
+<h2 id="bank-title">⚙️ 模式設定與題庫管理 <span class="count" id="bank-count"></span></h2>
 <button class="modal-close" data-close aria-label="關閉題庫">✕</button>
 </div>
 <div class="modal-body">
@@ -245,7 +244,7 @@
 <div class="modal-backdrop" id="modal-rules" hidden>
 <div class="modal modal-rules-wide" role="dialog" aria-modal="true" aria-labelledby="rules-title">
 <div class="modal-head">
-<h2 id="rules-title">📖 遊戲玩法與主持人收尾引導</h2>
+<h2 id="rules-title">📖 規則與計分說明</h2>
 <button class="modal-close" data-close aria-label="關閉規則">✕</button>
 </div>
 <div class="modal-body">
@@ -358,6 +357,6 @@
       </div>
     </div>
   </div>
-  <script type="module" src="js/app.js?v=1.0.4"></script>
+  <script type="module" src="js/app.js?v=1.0.7"></script>
 </body>
 </html>
